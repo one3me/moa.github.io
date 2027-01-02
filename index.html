@@ -1,0 +1,3900 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#fff2f4">
+<title>모아 - 나만의 단어장</title>
+<style>
+:root{
+  --bg:#fff4f6;
+  --paper:#ffffff;
+  --ink:#2b1a20;
+  --muted:#7d5a65;
+  --line:#f4d4dc;
+  --accent:#eb7a92;
+  --accent-dark:#d45b76;
+  --soft:#ffecef;
+  --pink:#ffe2e9;
+  --mint:#e4f7ef;
+  --mint-ink:#1f6e4f;
+  --bad-bg:#fff0f2;
+  --bad-ink:#a84457;
+  --yellow:#fff4d8;
+  --shadow:0 12px 32px rgba(145,74,90,.09);
+  --radius:22px;
+  --ease:cubic-bezier(.22,1,.36,1);
+
+  /* 딸기 쇼트케이크 테마 토큰 */
+  --cake-page:#fce6ec;
+  --cake-ivory:#fffaf0;
+  --cake-cream-top:#ffffff;
+  --cake-cream-body:#fff8fa;
+  --cake-sponge:#ffe8b5;
+  --cake-sponge-deep:#f4cf88;
+  --cake-rose-row:#ffd6e1;
+  --cake-cocoa-deep:#3d211b;
+  --cake-cocoa-mid:#61362c;
+  --cake-cocoa-muted:#845348;
+  --cake-rose:#f05a78;
+  --cake-rose-deep:#c93b5c;
+  --cake-leaf:#4ca874;
+
+  /* 민트초코케이크 테마 토큰 */
+  --mintchoco-page:#e4f7f2;
+  --mintchoco-ivory:#f4fcf9;
+  --mintchoco-cream-top:#e8fff6;
+  --mintchoco-cream-body:#e8fff6;
+  --mintchoco-sponge:#b9eadc;
+  --mintchoco-sponge-deep:#93d8c4;
+  --mintchoco-ganache:#3d211b;
+  --mintchoco-choco-mid:#5b3328;
+  --mintchoco-ink:#241815;
+  --mintchoco-muted:#546c65;
+  --mintchoco-dark:#2f1914;
+}
+
+[data-theme="strawberry"]{
+  --bg:var(--cake-page);
+  --paper:var(--cake-cream-top);
+  --ink:var(--cake-cocoa-deep);
+  --muted:var(--cake-cocoa-muted);
+  --line:#f4c5d2;
+  --accent:var(--cake-rose);
+  --accent-dark:var(--cake-rose-deep);
+  --soft:var(--cake-cream-body);
+  --pink:var(--cake-rose-row);
+  --mint:#e3f7ee;
+  --mint-ink:#1f6b4d;
+  --yellow:var(--cake-sponge);
+  --shadow:0 14px 36px rgba(97,54,44,.12);
+}
+
+[data-theme="mintchoco"]{
+  --bg:var(--mintchoco-page);
+  --paper:var(--mintchoco-cream-top);
+  --ink:var(--mintchoco-ink);
+  --muted:var(--mintchoco-muted);
+  --line:#bde4d8;
+  --accent:var(--mintchoco-ganache);
+  --accent-dark:var(--mintchoco-dark);
+  --soft:#e8f7f2;
+  --pink:#d0eee5;
+  --mint:#d9f5ea;
+  --mint-ink:#1c5e47;
+  --bad-bg:#f7e6e4;
+  --bad-ink:#7d3328;
+  --yellow:#e4f6ef;
+  --shadow:0 14px 36px rgba(36,24,21,.13);
+}
+
+*{box-sizing:border-box;-webkit-user-drag:none}
+html{
+  min-height:100%;
+  background:var(--bg);
+  touch-action:manipulation;
+  -webkit-text-size-adjust:100%;
+}
+body{
+  margin:0;
+  min-height:100vh;
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  background:linear-gradient(160deg,#fff6f7 0%,#fff9fa 52%,#ffeff3 100%);
+  transition:background .25s var(--ease),color .2s var(--ease);
+}
+[data-theme="strawberry"] body,
+body[data-theme="strawberry"]{
+  background:var(--cake-page);
+}
+[data-theme="mintchoco"] body,
+body[data-theme="mintchoco"]{
+  background:var(--mintchoco-page);
+}
+body.is-drawing,body.is-drawing *{
+  user-select:none!important;
+  -webkit-user-select:none!important;
+  -webkit-touch-callout:none!important;
+}
+button,input,textarea,select{font:inherit;touch-action:manipulation}
+button{
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  user-select:none;
+  -webkit-user-select:none;
+  -webkit-touch-callout:none;
+}
+
+@keyframes viewFadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes popInSoft{from{opacity:0;transform:translateY(5px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes modalIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+/* 학습 화면 좌우 스와이프 엣지 글로우 */
+.screen-edge-glow{
+  --edge-red:0;
+  --edge-green:0;
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:15;
+  display:none;
+}
+body.learning-active .screen-edge-glow{display:block}
+.screen-edge-glow::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  opacity:var(--edge-red);
+  background:linear-gradient(90deg,rgba(255,52,82,.55) 0%,rgba(255,92,116,.22) 24%,rgba(255,92,116,0) 48%),
+    radial-gradient(ellipse 42% 100% at 0% 50%,rgba(255,52,82,.45) 0%,rgba(255,92,116,.15) 52%,rgba(255,92,116,0) 100%);
+  transition:opacity .06s linear;
+}
+.screen-edge-glow::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  opacity:var(--edge-green);
+  background:linear-gradient(270deg,rgba(28,198,122,.55) 0%,rgba(68,218,152,.22) 24%,rgba(68,218,152,0) 48%),
+    radial-gradient(ellipse 42% 100% at 100% 50%,rgba(28,198,122,.45) 0%,rgba(68,218,152,.15) 52%,rgba(68,218,152,0) 100%);
+  transition:opacity .06s linear;
+}
+
+.app{
+  max-width:1160px;
+  margin:0 auto;
+  padding:env(safe-area-inset-top) 22px calc(36px + env(safe-area-inset-bottom));
+}
+header{
+  height:80px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:24px;
+  font-weight:850;
+  letter-spacing:-1px;
+}
+.brand-sub{
+  font-size:12px;
+  color:var(--muted);
+  font-weight:650;
+  letter-spacing:0;
+}
+.header-right{display:flex;gap:8px;align-items:center}
+.pill{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:999px;
+  padding:8px 13px;
+  color:var(--muted);
+  font-size:12px;
+  font-weight:650;
+  transition:border-color .18s var(--ease),background-color .18s var(--ease);
+}
+main{padding-top:6px}
+.view{display:none}
+.view.active{display:block;animation:viewFadeIn .22s var(--ease)}
+
+.hero{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:18px;
+  margin:14px 0 22px;
+}
+.eyebrow{
+  font-size:12px;
+  color:var(--accent-dark);
+  font-weight:800;
+  letter-spacing:.7px;
+  margin-bottom:8px;
+}
+h1{font-size:clamp(25px,4vw,34px);letter-spacing:-1.4px;margin:0 0 8px}
+.sub{color:var(--muted);font-size:14px;line-height:1.6;margin:0}
+
+.btn{
+  border:0;
+  border-radius:14px;
+  padding:12px 17px;
+  font-weight:750;
+  transition:transform .16s var(--ease),background-color .18s var(--ease),box-shadow .18s var(--ease),border-color .18s var(--ease);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+}
+.btn:active{transform:scale(.97)}
+.primary{background:var(--accent);color:#fff;box-shadow:0 7px 16px rgba(235,122,146,.25)}
+.primary:hover{background:var(--accent-dark);transform:translateY(-1px)}
+[data-theme="strawberry"] .primary{background:var(--cake-rose);box-shadow:0 8px 18px rgba(201,59,92,.26)}
+[data-theme="strawberry"] .primary:hover{background:var(--cake-rose-deep)}
+[data-theme="mintchoco"] .primary{background:var(--mintchoco-ganache);box-shadow:0 8px 18px rgba(47,25,20,.26)}
+[data-theme="mintchoco"] .primary:hover{background:var(--mintchoco-dark)}
+.soft{background:var(--soft);color:var(--accent-dark)}
+.soft:hover{background:var(--pink)}
+.white{background:var(--paper);border:1px solid var(--line);color:var(--ink)}
+.white:hover{border-color:var(--pink);background:var(--soft)}
+.danger{background:#ffe8ec;color:#b8485d}
+.danger:hover{background:#ffdbe2}
+.small{padding:9px 12px;font-size:13px;border-radius:12px}
+.xs{padding:6px 9px;font-size:12px;border-radius:10px}
+.icon-btn-round{width:34px;height:34px;padding:0;border-radius:11px;font-size:16px;font-weight:850;line-height:1;flex:0 0 auto}
+.tiny-erase{width:28px;height:28px;padding:0;border-radius:9px;font-size:12px;flex:0 0 auto}
+
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.panel{
+  background:rgba(255,255,255,.94);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  padding:21px;
+  transition:box-shadow .2s var(--ease),background-color .2s var(--ease),border-color .2s var(--ease);
+}
+[data-theme="strawberry"] .panel{
+  background:var(--cake-cream-top);
+  border-color:#f4c5d2;
+}
+[data-theme="mintchoco"] .panel{
+  background:var(--mintchoco-cream-top);
+  border-color:#bde4d8;
+}
+
+.stats{grid-column:span 12;display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.stat{padding:17px;border-radius:18px;background:#fff2f5;transition:transform .18s var(--ease),background-color .2s var(--ease)}
+.stat:hover{transform:translateY(-1px)}
+.stat:nth-child(2){background:#fff6f2}
+[data-theme="strawberry"] .stat{background:var(--cake-ivory)}
+[data-theme="strawberry"] .stat:nth-child(2){background:var(--cake-sponge)}
+[data-theme="mintchoco"] .stat{background:var(--mintchoco-ivory)}
+[data-theme="mintchoco"] .stat:nth-child(2){background:#d3f0e7}
+.stat .label{font-size:12px;color:var(--muted)}
+.stat strong{display:block;font-size:26px;margin-top:6px;letter-spacing:-1px}
+
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:26px 0 13px;flex-wrap:wrap}
+.section-head h2{font-size:18px;margin:0;letter-spacing:-.5px}
+
+.deck-grid{grid-column:span 12;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.deck-card{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:22px;
+  padding:18px;
+  min-height:158px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  box-shadow:0 6px 22px rgba(145,74,90,.06);
+  cursor:pointer;
+  transition:transform .18s var(--ease),border-color .18s var(--ease),box-shadow .18s var(--ease),background-color .2s var(--ease);
+  touch-action:manipulation;
+  user-select:none;
+  -webkit-user-select:none;
+}
+[data-theme="strawberry"] .deck-card{
+  background:var(--cake-ivory);
+  border-color:#f4d4be;
+}
+[data-theme="mintchoco"] .deck-card{
+  background:var(--mintchoco-ivory);
+  border-color:#c6e8dd;
+}
+.deck-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 12px 26px rgba(145,74,90,.12)}
+.deck-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.deck-top-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.deck-icon{
+  width:44px;height:44px;border-radius:14px;display:grid;place-items:center;
+  font-size:15px;font-weight:800;color:var(--accent-dark);background:var(--soft);
+  overflow:hidden;flex:0 0 auto;border:1px solid var(--line);
+}
+.deck-icon img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.cover-picker{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
+.cover-preview{width:54px;height:54px;border-radius:15px;display:grid;place-items:center;background:var(--soft);color:var(--accent-dark);font-size:12px;font-weight:800;overflow:hidden;border:1px solid var(--line);flex:0 0 auto}
+.cover-preview img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.lang-badge{font-size:11px;font-weight:750;color:var(--accent-dark);background:var(--soft);border-radius:999px;padding:4px 9px}
+.part-chip{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:750;color:var(--accent-dark);background:var(--soft);border-radius:999px;padding:3px 8px}
+.acc-chip{display:inline-flex;align-items:center;font-size:11px;font-weight:750;color:#9e4255;background:#ffe5ea;border-radius:999px;padding:3px 8px}
+.acc-chip.good{color:#287456;background:var(--mint)}
+.script-tag{display:inline-block;margin-left:3px;font-size:9px;font-weight:800;line-height:1;padding:2px 4px;border-radius:5px;background:rgba(255,255,255,.88);color:var(--accent-dark);vertical-align:super}
+.deck-card h3{font-size:17px;margin:2px 0 0;letter-spacing:-.4px}
+.deck-card p{font-size:12px;color:var(--muted);margin:0}
+.deck-bottom{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--accent-dark);font-weight:800}
+.deck-actions{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.text-btn{
+  border:0;background:transparent;color:var(--muted);padding:5px 7px;
+  font-size:12px;font-weight:750;border-radius:8px;
+  transition:color .15s var(--ease),background-color .15s var(--ease);
+}
+.text-btn:hover{color:var(--ink);background:var(--soft)}
+.empty{
+  grid-column:span 12;text-align:center;padding:38px 20px;color:var(--muted);
+  background:var(--paper);border:1px dashed var(--pink);border-radius:20px;
+}
+.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:8px}
+
+/* 학습 및 퀴즈 레이아웃 */
+.study-layout{max-width:760px;margin:0 auto}
+.study-layout.with-practice{max-width:1120px}
+.study-split{display:grid;grid-template-columns:1fr;gap:18px;align-items:start}
+.study-layout.with-practice .study-split{grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr)}
+.backline{display:flex;align-items:center;justify-content:space-between;margin:8px 0 18px;gap:8px;flex-wrap:wrap}
+.back{
+  border:0;background:transparent;color:var(--muted);padding:8px 0;font-weight:700;
+  transition:color .16s var(--ease),transform .16s var(--ease);
+}
+.back:hover{color:var(--ink);transform:translateX(-2px)}
+.progress-track{height:7px;background:var(--pink);border-radius:20px;overflow:hidden;margin:14px 0 22px}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-dark));width:0%;transition:width .28s var(--ease)}
+
+.peach-stage{position:relative;width:min(380px,100%);margin:10px auto 0;touch-action:none}
+.peach-card-shadow{width:100%;transition:transform .2s var(--ease);touch-action:none}
+/* 딸기 쇼트케이크 & 민트초코케이크 테마: 케이크 단면 카드 */
+[data-theme="strawberry"] .flashcard,
+[data-theme="mintchoco"] .flashcard{
+  aspect-ratio:auto;
+  background:transparent;
+  clip-path:none;
+  padding:0;
+  overflow:visible;
+}
+.cake-top-svg{
+  display:none;
+  width:100%;
+  height:auto;
+  margin-bottom:-62px;
+  position:relative;
+  z-index:3;
+  pointer-events:none;
+}
+[data-theme="strawberry"] .cake-top-svg.strawberry-svg{display:block}
+[data-theme="mintchoco"] .cake-top-svg.mintchoco-svg{display:block}
+.cake-slice-shell{
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+[data-theme="strawberry"] .cake-slice-shell{
+  background:var(--cake-cream-body);
+  border-radius:28px;
+  overflow:hidden;
+  position:relative;
+  z-index:1;
+  box-shadow:0 12px 28px rgba(97,54,44,.12);
+}
+[data-theme="mintchoco"] .cake-slice-shell{
+  background:var(--mintchoco-cream-body);
+  border-radius:28px;
+  overflow:hidden;
+  position:relative;
+  z-index:1;
+  box-shadow:0 12px 28px rgba(36,24,21,.16);
+}
+/* 민트초코케이크 테마: 카드 몸체 위 초코칩 & 민트 장식 (크림색 뒤 레이어) */
+[data-theme="mintchoco"] .cake-slice-shell::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  background-image:
+    radial-gradient(circle, #3d211b 4.5px, transparent 5px),
+    radial-gradient(circle, #2f1914 4px, transparent 4.5px),
+    radial-gradient(circle, #3d211b 5px, transparent 5.5px),
+    radial-gradient(circle, #2aa177 5.5px, transparent 6px),
+    radial-gradient(circle, #3d211b 4px, transparent 4.5px),
+    radial-gradient(circle, #2f1914 4.8px, transparent 5.3px);
+  background-size:108px 108px, 124px 124px, 136px 136px, 152px 152px, 118px 118px, 144px 144px;
+  background-position:14px 58px, 78px 76px, 42px 126px, 94px 112px, 24px 166px, 84px 158px;
+  background-repeat:repeat;
+}
+/* 딸기 쇼트케이크 테마: 카드 몸체 위 딸기씨 & 크림 점박이 장식 (크림색 뒤 레이어) */
+[data-theme="strawberry"] .cake-slice-shell::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  background-image:
+    radial-gradient(circle, rgba(240,90,120,.22) 3.5px, transparent 4px),
+    radial-gradient(circle, rgba(244,207,136,.35) 4px, transparent 4.5px);
+  background-size:116px 116px, 140px 140px;
+  background-position:18px 64px, 68px 118px;
+  background-repeat:repeat;
+}
+[data-theme="strawberry"] .cream-zone{
+  width:100%;
+  padding:52px 22px 22px;
+  min-height:172px;
+  background:var(--cake-cream-body);
+  position:relative;
+  z-index:2;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+}
+[data-theme="mintchoco"] .cream-zone{
+  width:100%;
+  padding:52px 22px 22px;
+  min-height:172px;
+  background:var(--mintchoco-cream-body);
+  position:relative;
+  z-index:2;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+}
+.cake-layers{display:none;width:100%;position:relative;z-index:2}
+[data-theme="strawberry"] .cake-layers,
+[data-theme="mintchoco"] .cake-layers{display:block}
+.cake-sponge-band{height:22px;background:var(--cake-sponge)}
+[data-theme="mintchoco"] .cake-sponge-band{background:var(--mintchoco-sponge)}
+.cake-filling-row{
+  background:var(--cake-cream-top);
+  padding:7px 22px 10px;
+  display:flex;
+  justify-content:space-around;
+  align-items:center;
+  gap:16px;
+}
+[data-theme="mintchoco"] .cake-filling-row{background:var(--mintchoco-cream-top)}
+.cake-slice-berry{
+  flex:1;
+  height:14px;
+  border-radius:999px 999px 18px 18px;
+  background:var(--cake-rose);
+}
+/* 두 초콜릿 판 모두 동일한 다크초콜릿 색상으로 통일 */
+[data-theme="mintchoco"] .cake-slice-berry{
+  background:var(--mintchoco-ganache);
+}
+.cake-sponge-band.alt{
+  height:26px;
+  background:var(--cake-sponge-deep);
+  border-radius:0 0 28px 28px;
+}
+[data-theme="mintchoco"] .cake-sponge-band.alt{background:var(--mintchoco-sponge-deep)}
+
+.card-tag{
+  position:relative;z-index:4;font-size:11px;font-weight:800;letter-spacing:.8px;
+  color:var(--accent-dark);background:rgba(255,252,250,.92);border-radius:999px;padding:5px 11px;
+}
+.card-main{
+  position:relative;z-index:4;font-size:clamp(26px,5.5vw,40px);font-weight:850;
+  color:var(--ink);letter-spacing:-1px;line-height:1.25;margin:10px 0 6px;
+  word-break:break-word;max-width:92%;animation:popInSoft .2s var(--ease);
+}
+.card-sub{
+  position:relative;z-index:4;font-size:15px;font-weight:750;color:var(--ink);
+  background:rgba(255,252,250,.92);border-radius:14px;padding:7px 14px;margin-top:6px;
+  line-height:1.5;white-space:pre-wrap;max-width:88%;word-break:break-word;
+  animation:popInSoft .2s var(--ease);
+}
+[data-theme="strawberry"] .card-sub.answer-pill{
+  color:var(--cake-rose-deep);
+  background:#ffffff;
+  border:1.5px solid #f2b7c7;
+}
+[data-theme="mintchoco"] .card-sub.answer-pill{
+  color:var(--mintchoco-dark);
+  background:#f8fffc;
+  border:1.5px solid #a9decb;
+}
+
+.card-controls{display:flex;gap:10px;justify-content:center;margin:16px 0 0;flex-wrap:wrap}
+.card-controls .btn{min-width:124px}
+.counter{text-align:center;color:var(--muted);font-size:12px;margin-top:12px;font-weight:650}
+
+.practice-panel{
+  background:var(--paper);border:1px solid var(--line);border-radius:24px;
+  box-shadow:var(--shadow);padding:18px;display:none;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+}
+.practice-panel.open{display:block;animation:popInSoft .22s var(--ease)}
+.practice-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.practice-head b{font-size:14px}
+.tool-switch{display:inline-flex;gap:4px;background:var(--soft);border:1px solid var(--line);padding:3px;border-radius:11px}
+.tool-btn{border:0;background:transparent;color:var(--muted);padding:6px 11px;border-radius:8px;font-size:12px;font-weight:800;transition:background-color .15s var(--ease),color .15s var(--ease)}
+.tool-btn.active{background:var(--paper);color:var(--accent-dark);box-shadow:0 2px 8px rgba(145,74,90,.08)}
+
+.quiz-card{background:var(--paper);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);padding:28px}
+.quiz-prompt{text-align:center;padding:16px 8px 24px}
+.quiz-acc-above{
+  font-size:12px;font-weight:800;color:var(--accent-dark);background:var(--soft);
+  border-radius:999px;padding:4px 11px;display:inline-block;margin-bottom:8px;
+}
+.quiz-prompt .card-main{margin:6px auto 8px}
+.input-row{display:flex;gap:6px;align-items:center}
+.input-row .answer-input,.input-row input,.input-row textarea{flex:1;min-width:0}
+.answer-input{
+  width:100%;border:1.5px solid var(--line);border-radius:16px;padding:15px 16px;
+  font-size:17px;outline:none;background:var(--paper);color:var(--ink);
+  transition:border-color .16s var(--ease),box-shadow .16s var(--ease);
+}
+.answer-input:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(235,122,146,.16)}
+.helper{font-size:12px;color:var(--muted);line-height:1.5;margin:9px 2px}
+.feedback{border-radius:16px;padding:15px;margin-top:14px;line-height:1.55;font-size:14px;display:none}
+.feedback.good{display:block;background:var(--mint);color:var(--mint-ink);animation:popInSoft .2s var(--ease)}
+.feedback.bad{display:block;background:var(--bad-bg);color:var(--bad-ink);animation:popInSoft .2s var(--ease)}
+.feedback strong{display:block;margin-bottom:4px}
+.quiz-actions{display:flex;gap:9px;margin-top:14px;flex-wrap:wrap}
+.quiz-actions .btn{flex:1;min-width:110px}
+.quiz-done{text-align:center;padding:24px 10px;animation:popInSoft .22s var(--ease)}
+.done-badge{display:inline-block;background:var(--mint);color:var(--mint-ink);font-weight:850;font-size:13px;padding:7px 14px;border-radius:999px;margin-bottom:12px}
+.quiz-done h2{margin:0 0 8px;font-size:26px;letter-spacing:-.8px}
+.quiz-done p{margin:0 0 20px;color:var(--muted);font-size:14px;line-height:1.6}
+
+/* 덱 워크스페이스 (파트 목록 + 카드 목록) */
+.deck-inner-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.part-zones{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:8px}
+.part-zone{
+  border:1.5px solid var(--line);border-radius:16px;padding:13px 14px;background:var(--paper);
+  transition:transform .16s var(--ease),border-color .16s var(--ease),background-color .16s var(--ease),box-shadow .16s var(--ease);
+  cursor:pointer;display:flex;flex-direction:column;gap:8px;touch-action:manipulation;
+  user-select:none;-webkit-user-select:none;will-change:transform;
+}
+[data-theme="strawberry"] .part-zone{background:var(--cake-ivory)}
+[data-theme="mintchoco"] .part-zone{background:var(--mintchoco-ivory);border-color:#c6e8dd}
+.part-zone:hover{border-color:var(--accent);transform:translateY(-1px)}
+.part-zone.selected{border-color:var(--accent);background:var(--soft);box-shadow:0 0 0 3px rgba(235,122,146,.14)}
+.part-zone.part-editing{border-style:dashed;border-color:var(--accent);background:var(--soft)}
+.part-zone.part-editing:hover .part-zone-name{color:var(--accent-dark)}
+.part-zone.dragging-part{
+  border-color:var(--accent);background:var(--soft);
+  box-shadow:0 12px 24px rgba(145,74,90,.22);z-index:5;
+  transition:box-shadow .16s var(--ease),border-color .16s var(--ease),background-color .16s var(--ease);
+}
+.part-zone.flip-anim{transition:none}
+.part-zone-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.part-zone-name{font-size:14px;font-weight:800;color:var(--ink)}
+.part-zone-meta{font-size:12px;color:var(--muted)}
+.part-zone-edit-controls{display:none;align-items:center;justify-content:space-between;gap:6px;margin-top:2px}
+.part-zone.part-editing .part-zone-edit-controls{display:flex}
+.part-grip-handle{
+  display:inline-flex;align-items:center;justify-content:center;width:30px;height:28px;
+  border-radius:9px;border:1px solid var(--line);background:var(--paper);
+  color:var(--accent-dark);font-size:15px;font-weight:900;line-height:1;
+  cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+}
+.part-grip-handle:active{cursor:grabbing;background:var(--soft)}
+.part-x-btn{
+  display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;
+  border-radius:9px;border:0;background:#ffe8ec;color:#b8485d;
+  font-size:15px;font-weight:850;line-height:1;flex:0 0 auto;
+}
+.part-x-btn:hover{background:#ffdbe2}
+
+.part-selector-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.part-check-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--paper);
+  cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;
+  transition:border-color .16s var(--ease),background-color .16s var(--ease);
+}
+.part-check-row:hover{border-color:var(--accent);background:var(--soft)}
+.part-check-row input{width:18px;height:18px;accent-color:var(--accent);flex:0 0 auto}
+.part-check-info{flex:1;min-width:0}
+.part-check-info b{display:block;font-size:14px}
+.part-check-info small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+
+.quiz-type-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px}
+.quiz-type-option{
+  border:1.5px solid var(--line);border-radius:14px;padding:12px;background:var(--paper);
+  cursor:pointer;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:750;
+  touch-action:manipulation;user-select:none;-webkit-user-select:none;
+  transition:border-color .16s var(--ease),background-color .16s var(--ease);
+}
+.quiz-type-option:hover{border-color:var(--accent);background:var(--soft)}
+.quiz-type-option input{width:17px;height:17px;accent-color:var(--accent)}
+
+.condition-box{
+  margin-top:12px;padding:13px 14px;border-radius:14px;
+  background:var(--soft);border:1px solid var(--line);
+}
+.condition-box label{
+  display:flex;align-items:center;gap:8px;font-size:13px;font-weight:750;
+  color:var(--ink);cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;
+}
+.condition-box input[type="checkbox"],
+.condition-box input[type="radio"]{width:17px;height:17px;accent-color:var(--accent)}
+.count-setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:10px}
+.count-input-wrap{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.count-number-input{
+  width:90px;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;
+  padding:8px 10px;font-size:14px;font-weight:800;color:var(--ink);text-align:center;outline:none;
+}
+.count-number-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(235,122,146,.18)}
+
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1/-1}
+.field label{font-size:12px;font-weight:750;color:var(--muted)}
+.field input,.field textarea,.field select{
+  width:100%;border:1.5px solid var(--line);background:var(--paper);border-radius:13px;
+  padding:11px 13px;outline:none;color:var(--ink);min-width:0;
+  transition:border-color .16s var(--ease),box-shadow .16s var(--ease),background-color .16s var(--ease);
+}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(235,122,146,.16)}
+.field textarea{min-height:64px;resize:vertical;line-height:1.5}
+
+.white-preview-card{
+  background:var(--paper);border:1.5px solid var(--line);border-radius:20px;
+  padding:16px 18px;min-height:112px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;gap:4px;
+  box-shadow:0 8px 20px rgba(145,74,90,.06);
+}
+.preview-word-main{font-size:28px;font-weight:850;color:var(--ink);letter-spacing:-.8px;line-height:1.2;word-break:break-word}
+.preview-word-main.placeholder{color:#c8adb5;font-size:22px;font-weight:700}
+.preview-reading-sub{font-size:12px;font-weight:700;color:var(--accent-dark);line-height:1.3;word-break:break-word}
+.preview-meaning-sub{font-size:15px;font-weight:700;color:var(--muted);line-height:1.35;word-break:break-word}
+.preview-meaning-sub.placeholder{color:#c8adb5;font-size:13px;font-weight:500}
+
+.slot-select-bar{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.slot-item-wrap{
+  display:inline-flex;align-items:center;gap:4px;border-radius:999px;
+  transition:transform .22s var(--ease),opacity .16s var(--ease),box-shadow .16s var(--ease);
+  will-change:transform;
+}
+.slot-item-wrap.reordering{background:var(--soft);border:1.5px dashed var(--accent);padding:2px 4px 2px 6px}
+.slot-item-wrap.dragging-slot{opacity:.96;box-shadow:0 12px 24px rgba(145,74,90,.24);z-index:5;transition:none}
+.slot-item-wrap.flip-anim{transition:none}
+.slot-btn{
+  border:1.5px solid var(--line);background:var(--paper);color:var(--ink);
+  border-radius:999px;padding:6px 13px;font-size:12px;font-weight:800;
+}
+.slot-btn.active{border-color:var(--accent);background:var(--accent);color:#fff}
+.slot-grip{
+  display:none;align-items:center;justify-content:center;width:24px;height:24px;
+  border-radius:999px;border:1px solid var(--line);background:var(--paper);
+  color:var(--accent-dark);font-size:13px;font-weight:900;line-height:1;
+  cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+}
+.slot-item-wrap.reordering .slot-grip{display:inline-flex}
+
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(71,37,47,.42);display:none;
+  align-items:center;justify-content:center;padding:12px;z-index:25;
+  opacity:0;transition:opacity .18s var(--ease);
+}
+.modal-backdrop.open{display:flex;opacity:1}
+.modal{
+  width:min(680px,100%);max-height:94vh;overflow:auto;background:var(--paper);
+  border-radius:24px;padding:18px 20px;box-shadow:0 24px 70px rgba(66,28,39,.26);
+  animation:modalIn .22s var(--ease);
+}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.modal-head h2{margin:0;font-size:18px}
+.modal-head-right{display:flex;align-items:center;gap:6px}
+.close{
+  border:0;background:var(--soft);border-radius:11px;width:34px;height:34px;
+  font-size:20px;color:var(--muted);
+}
+.close:hover{background:var(--pink);color:var(--ink)}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap}
+.modal-actions:empty{display:none}
+.note{background:var(--soft);border-radius:13px;padding:12px 14px;font-size:12px;color:var(--muted);line-height:1.6;margin-top:12px}
+
+.card-list{display:flex;flex-direction:column;gap:8px;margin-top:13px}
+.item-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  border:1px solid var(--line);background:var(--paper);border-radius:15px;padding:12px 14px;
+  user-select:none;-webkit-user-select:none;
+  transition:border-color .16s var(--ease),background-color .16s var(--ease),transform .24s var(--ease),box-shadow .16s var(--ease);
+  will-change:transform;
+}
+[data-theme="strawberry"] .item-row{border-color:transparent}
+[data-theme="strawberry"] .item-row:nth-child(3n+1){background:var(--cake-cream-body)}
+[data-theme="strawberry"] .item-row:nth-child(3n+2){background:var(--cake-sponge)}
+[data-theme="strawberry"] .item-row:nth-child(3n){background:var(--cake-rose-row)}
+[data-theme="mintchoco"] .item-row{border-color:transparent}
+[data-theme="mintchoco"] .item-row:nth-child(3n+1){background:var(--mintchoco-cream-top)}
+[data-theme="mintchoco"] .item-row:nth-child(3n+2){background:#d9f3ea}
+[data-theme="mintchoco"] .item-row:nth-child(3n){background:#c6ebdf}
+.item-row:hover{border-color:var(--accent);background:var(--soft)}
+.item-row.editing-mode{background:var(--paper);border-color:var(--accent)}
+.item-row.editing-mode .words{cursor:pointer}
+.item-row.editing-mode .words:hover b{color:var(--accent-dark)}
+.item-row.dragging-card{
+  background:var(--soft);border-color:var(--accent);
+  box-shadow:0 12px 24px rgba(145,74,90,.2);z-index:5;
+  transition:box-shadow .16s var(--ease),border-color .16s var(--ease),background-color .16s var(--ease);
+}
+.item-row.flip-anim{transition:none}
+.item-row .words{min-width:0;flex:1;overflow-wrap:anywhere}
+.item-row b{font-size:14px}
+.item-row small{display:block;color:var(--muted);margin-top:3px}
+
+.slot-drag-handle{
+  display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;
+  border-radius:10px;border:1px solid var(--line);background:var(--soft);
+  color:var(--accent-dark);font-size:15px;font-weight:900;line-height:1;
+  cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;flex:0 0 auto;
+}
+.slot-x-btn{
+  display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;
+  border-radius:9px;border:0;background:#ffe8ec;color:#b8485d;
+  font-size:15px;font-weight:850;line-height:1;flex:0 0 auto;
+}
+.slot-x-btn:hover{background:#ffdbe2}
+
+.draw-box{
+  margin-top:6px;border:1.5px solid var(--line);border-radius:18px;
+  background:var(--soft);padding:10px;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;
+  animation:popInSoft .2s var(--ease);
+}
+.draw-box-top{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-bottom:6px;flex-wrap:wrap}
+.hw-canvas,.pencil-canvas{
+  width:100%;border:1.5px solid var(--line);border-radius:14px;background:var(--paper);
+  touch-action:none;-ms-touch-action:none;display:block;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:crosshair;
+}
+.hw-canvas{height:142px}
+.pencil-canvas{height:260px}
+.hw-candidates{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;min-height:32px;align-items:center}
+.hw-candidates .btn{animation:popInSoft .18s var(--ease);touch-action:manipulation}
+
+.toast{
+  position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));
+  transform:translate(-50%,16px);opacity:0;pointer-events:none;
+  background:var(--ink);color:#fff;padding:12px 17px;border-radius:99px;
+  font-size:13px;z-index:40;transition:opacity .2s var(--ease),transform .22s var(--ease);
+  max-width:86%;text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* 화면 오른쪽 아래 작은 동그라미 테마 전환 버튼 */
+.theme-circle-btn{
+  position:fixed;
+  right:18px;
+  bottom:calc(18px + env(safe-area-inset-bottom));
+  z-index:35;
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  border:1.5px solid var(--line);
+  background:var(--paper);
+  box-shadow:0 8px 20px rgba(145,74,90,.16);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:0;
+  transition:transform .18s var(--ease),background-color .18s var(--ease),border-color .18s var(--ease),box-shadow .18s var(--ease);
+}
+.theme-circle-btn:hover{
+  transform:translateY(-2px) scale(1.05);
+  border-color:var(--accent);
+  background:var(--soft);
+}
+.theme-circle-btn:active{transform:scale(.95)}
+[data-theme="strawberry"] .theme-circle-btn{
+  background:linear-gradient(145deg,#fffbf5 0%,#ffe0e8 100%);
+  border-color:#ff93b0;
+  box-shadow:0 8px 22px rgba(201,59,92,.24);
+}
+[data-theme="mintchoco"] .theme-circle-btn{
+  background:linear-gradient(145deg,#f8fffc 0%,#c7eee1 100%);
+  border-color:#3d211b;
+  box-shadow:0 8px 22px rgba(36,24,21,.24);
+}
+.theme-circle-dot{
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  background:radial-gradient(circle at 30% 28%,#ffd6de 0%,#eb7a92 65%,#d45b76 100%);
+  box-shadow:inset 0 0 0 2px rgba(255,250,244,.9);
+  display:block;
+}
+[data-theme="strawberry"] .theme-circle-dot{
+  background:radial-gradient(circle at 30% 28%,#ff9ab3 0%,#f05a78 62%,#c93b5c 100%);
+}
+[data-theme="mintchoco"] .theme-circle-dot{
+  background:radial-gradient(circle at 30% 28%,#8be0c5 0%,#4ec6a1 45%,#3d211b 85%);
+}
+
+.footer{text-align:center;color:var(--muted);font-size:11px;padding:30px 0 12px}
+
+@media (max-width:900px){
+  .study-layout.with-practice{max-width:760px}
+  .study-layout.with-practice .study-split{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .app{padding-left:15px;padding-right:15px}
+  .deck-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero{align-items:flex-start;flex-direction:column}
+  .stats{gap:8px}.stat{padding:13px}.stat strong{font-size:22px}
+  .panel{padding:17px}
+}
+@media (max-width:500px){
+  header{height:68px}.brand{font-size:20px}.brand-sub{display:none}.pill{display:none}
+  .deck-grid{grid-template-columns:1fr}.deck-card{min-height:140px}
+  .form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}
+  .quiz-type-grid{grid-template-columns:1fr}
+  .peach-stage{width:min(324px,100%)}.flashcard{padding:30px 22px 22px}
+  .quiz-card{padding:19px}.card-controls .btn{flex:1}
+  .hw-canvas{height:122px}
+}
+</style>
+</head>
+<body>
+<div class="screen-edge-glow" id="screenEdgeGlow" aria-hidden="true"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <clipPath id="peachClip" clipPathUnits="objectBoundingBox">
+      <path d="M0.495,0.135 C0.415,0.030 0.145,0.025 0.045,0.265 C-0.035,0.455 0.060,0.745 0.275,0.910 C0.365,0.975 0.445,0.992 0.495,0.992 C0.555,0.992 0.640,0.972 0.735,0.902 C0.945,0.740 1.035,0.445 0.955,0.235 C0.865,0.020 0.595,0.035 0.495,0.135 Z"/>
+    </clipPath>
+  </defs>
+</svg>
+
+<div class="app">
+  <header>
+    <div class="brand">모아 <span class="brand-sub">MY STUDY SPACE</span></div>
+    <div class="header-right">
+      <span class="pill">내 기기 안에 자동 저장</span>
+      <button type="button" class="btn white small" id="backupBtn">백업/복원</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 홈 뷰: 덱 목록 및 통계 -->
+    <section class="view active" id="homeView">
+      <div class="hero">
+        <div>
+          <div class="eyebrow">DREAMS COME TRUE</div>
+          <h1>차곡차곡, 나만의 공부를 모아봐요.</h1>
+          <p class="sub">덱을 눌러 안으로 들어간 뒤 파트 나누기, 카드 추가, 학습과 퀴즈를 진행해 보세요.</p>
+        </div>
+        <button type="button" class="btn primary icon-btn-round" id="newDeckBtn" title="새 덱 만들기" aria-label="새 덱 만들기">+</button>
+      </div>
+      <div class="grid">
+        <div class="stats">
+          <div class="stat"><span class="label">내 덱</span><strong id="statDecks">0</strong></div>
+          <div class="stat"><span class="label">전체 카드</span><strong id="statCards">0</strong></div>
+        </div>
+        <div class="section-head" style="grid-column:span 12">
+          <h2>내 학습 덱</h2>
+          <span class="sub" id="deckCount">0개의 덱</span>
+        </div>
+        <div class="deck-grid" id="deckGrid"></div>
+      </div>
+    </section>
+
+    <!-- 카드 학습 뷰 -->
+    <section class="view" id="studyView">
+      <div class="study-layout" id="studyLayout">
+        <div class="backline">
+          <button type="button" class="back" id="studyBack">← 덱 안으로</button>
+          <span class="pill" id="studyDeckName"></span>
+        </div>
+        <div class="eyebrow" id="studyModeLabel">CARD LEARNING</div>
+        <div class="progress-track"><div class="progress-fill" id="studyProgress"></div></div>
+        <div class="study-split">
+          <div>
+            <div class="peach-stage" id="peachStage">
+              <div class="peach-card-shadow" id="peachCardShadow">
+                <div class="flashcard" id="flashcard">
+                  <!-- 딸기 쇼트케이크 상단 크림 & 딸기 -->
+                  <svg class="cake-top-svg strawberry-svg" viewBox="0 0 360 236" fill="none" aria-hidden="true">
+                    <path d="M-12 206 C14 142, 58 144, 84 184 C118 134, 242 134, 276 184 C302 144, 346 142, 372 206 Z" fill="#ffffff"/>
+                    <path d="M36 196 C4 180, 12 134, 52 122 C66 90, 102 94, 110 126 C142 136, 134 182, 92 196 Z" fill="#ffffff"/>
+                    <path d="M268 196 C226 182, 218 136, 250 126 C258 94, 294 90, 308 122 C348 134, 356 180, 324 196 Z" fill="#ffffff"/>
+                    <g transform="translate(190, 144) rotate(44) scale(1.72)">
+                      <path d="M-18-24 L18-24 C27-24, 34-12, 32 5 C30 22, 12 38, 0 38 C-12 38, -30 22, -32 5 C-34-12, -27-24, -18-24 Z" fill="#f05a78"/>
+                      <path d="M-21-23 C-24-32, -12 -34, -4-26 C-1-29, 1-29, 4-26 C12-34, 24-32, 21-23 C12-21, -12 -21, -21-23 Z" fill="#4ca874"/>
+                      <circle cx="-13" cy="-7" r="1.6" fill="#fff6d9"/>
+                      <circle cx="0" cy="-9" r="1.6" fill="#fff6d9"/>
+                      <circle cx="13" cy="-7" r="1.6" fill="#fff6d9"/>
+                      <circle cx="-18" cy="7" r="1.6" fill="#fff6d9"/>
+                      <circle cx="-6" cy="7" r="1.6" fill="#fff6d9"/>
+                      <circle cx="6" cy="7" r="1.6" fill="#fff6d9"/>
+                      <circle cx="18" cy="7" r="1.6" fill="#fff6d9"/>
+                      <circle cx="-9" cy="22" r="1.6" fill="#fff6d9"/>
+                      <circle cx="9" cy="22" r="1.6" fill="#fff6d9"/>
+                    </g>
+                    <!-- 상단 왼쪽 & 오른쪽 미니 딸기 포인트 -->
+                    <g transform="translate(64, 152) rotate(-22) scale(0.75)">
+                      <path d="M-16-20 L16-20 C24-20, 30-10, 28 4 C26 18, 10 32, 0 32 C-10 32, -26 18, -28 4 C-30-10, -24-20, -16-20 Z" fill="#f05a78"/>
+                      <path d="M-18-19 C-21-27, -10-28, -3-22 L3-22 C10-28, 21-27, 18-19 Z" fill="#4ca874"/>
+                    </g>
+                    <g transform="translate(296, 154) rotate(24) scale(0.75)">
+                      <path d="M-16-20 L16-20 C24-20, 30-10, 28 4 C26 18, 10 32, 0 32 C-10 32, -26 18, -28 4 C-30-10, -24-20, -16-20 Z" fill="#f05a78"/>
+                      <path d="M-18-19 C-21-27, -10-28, -3-22 L3-22 C10-28, 21-27, 18-19 Z" fill="#4ca874"/>
+                    </g>
+                  </svg>
+                  <!-- 민트초코케이크 상단 민트크림 & 초코 드리즐 & 다크초코 청크 & 초코칩 -->
+                  <svg class="cake-top-svg mintchoco-svg" viewBox="0 0 360 236" fill="none" aria-hidden="true">
+                    <path d="M-12 206 C14 142, 58 144, 84 184 C118 134, 242 134, 276 184 C302 144, 346 142, 372 206 Z" fill="#e9f8f3"/>
+                    <path d="M36 196 C4 180, 12 134, 52 122 C66 90, 102 94, 110 126 C142 136, 134 182, 92 196 Z" fill="#e9f8f3"/>
+                    <path d="M268 196 C226 182, 218 136, 250 126 C258 94, 294 90, 308 122 C348 134, 356 180, 324 196 Z" fill="#e9f8f3"/>
+                    <!-- 다크초콜릿 드리즐 -->
+                    <path d="M22 184 C44 166, 68 190, 92 178 C118 164, 148 192, 180 176 C214 158, 242 192, 274 176 C298 164, 320 184, 338 178 C338 198, 296 206, 274 196 C248 210, 212 208, 180 194 C144 212, 110 206, 86 196 C62 208, 32 202, 22 184 Z" fill="#3d211b"/>
+                    <!-- 다크초코 청크 -->
+                    <g transform="translate(182, 138) rotate(-14)">
+                      <rect x="-34" y="-26" width="68" height="44" rx="8" fill="#3d211b"/>
+                      <rect x="-26" y="-18" width="22" height="12" rx="3" fill="#5b3328"/>
+                      <rect x="4" y="-18" width="22" height="12" rx="3" fill="#5b3328"/>
+                      <rect x="-26" y="-2" width="22" height="12" rx="3" fill="#4f2b21"/>
+                      <rect x="4" y="-2" width="22" height="12" rx="3" fill="#4f2b21"/>
+                      <circle cx="-15" cy="-12" r="1.4" fill="#9be7c9" opacity="0.65"/>
+                      <circle cx="15" cy="4" r="1.4" fill="#9be7c9" opacity="0.65"/>
+                    </g>
+                    <!-- 오른쪽 미니 초코바 장식 -->
+                    <g transform="translate(248, 126) rotate(22)">
+                      <rect x="-18" y="-13" width="36" height="24" rx="6" fill="#2f1914"/>
+                      <rect x="-13" y="-8" width="10" height="6" rx="2" fill="#5b3328"/>
+                      <rect x="3" y="-8" width="10" height="6" rx="2" fill="#5b3328"/>
+                      <rect x="-13" y="1" width="10" height="6" rx="2" fill="#4f2b21"/>
+                      <rect x="3" y="1" width="10" height="6" rx="2" fill="#4f2b21"/>
+                    </g>
+                    <!-- 민트 잎 장식 (왼쪽 & 오른쪽) -->
+                    <g transform="translate(128, 148) rotate(-26) scale(1.25)">
+                      <path d="M0 4 C-18 -8, -20 -30, 0 -32 C20 -30, 18 -8, 0 4 Z" fill="#36b386"/>
+                      <path d="M0 2 L0 -25" stroke="#b9f5df" stroke-width="2" stroke-linecap="round"/>
+                      <path d="M0 -8 L-7 -14 M0 -15 L7 -20" stroke="#b9f5df" stroke-width="1.5" stroke-linecap="round"/>
+                    </g>
+                    <g transform="translate(218, 168) rotate(32) scale(1.05)">
+                      <path d="M0 4 C-16 -7, -18 -26, 0 -28 C18 -26, 16 -7, 0 4 Z" fill="#2aa177"/>
+                      <path d="M0 2 L0 -22" stroke="#b9f5df" stroke-width="1.8" stroke-linecap="round"/>
+                    </g>
+                    <!-- 초코칩 점박이 장식 -->
+                    <circle cx="64" cy="156" r="5" fill="#3d211b"/>
+                    <circle cx="88" cy="146" r="4.5" fill="#3d211b"/>
+                    <circle cx="104" cy="176" r="4.2" fill="#2f1914"/>
+                    <circle cx="148" cy="174" r="4.4" fill="#3d211b"/>
+                    <circle cx="176" cy="178" r="3.8" fill="#2f1914"/>
+                    <circle cx="204" cy="158" r="4.5" fill="#3d211b"/>
+                    <circle cx="278" cy="158" r="4.6" fill="#3d211b"/>
+                    <circle cx="298" cy="144" r="3.8" fill="#2f1914"/>
+                    <circle cx="312" cy="172" r="4.4" fill="#3d211b"/>
+                    <!-- 하단 경계 초코칩 & 민트 장식 -->
+                    <circle cx="48" cy="196" r="5.2" fill="#3d211b"/>
+                    <circle cx="122" cy="198" r="4.5" fill="#2f1914"/>
+                    <circle cx="164" cy="202" r="4.8" fill="#3d211b"/>
+                    <circle cx="236" cy="200" r="4.6" fill="#2f1914"/>
+                    <circle cx="314" cy="196" r="5" fill="#3d211b"/>
+                  </svg>
+                  <div class="cake-slice-shell">
+                    <div class="cream-zone">
+                      <span class="card-tag" id="flashTag" style="display:none"></span>
+                      <div class="card-main" id="flashFront"></div>
+                      <div class="card-sub" id="flashReading" style="display:none"></div>
+                      <div class="card-sub answer-pill" id="flashBack" style="display:none"></div>
+                    </div>
+                    <div class="cake-layers" aria-hidden="true">
+                      <div class="cake-sponge-band"></div>
+                      <div class="cake-filling-row">
+                        <span class="cake-slice-berry"></span>
+                        <span class="cake-slice-berry"></span>
+                      </div>
+                      <div class="cake-sponge-band alt"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="card-controls" id="learnControls">
+              <button type="button" class="btn white" id="togglePracticeBtn">연습장</button>
+            </div>
+            <div class="card-controls" id="learnDoneControls" style="display:none">
+              <button type="button" class="btn white" id="learnRetryBtn">다시 학습하기</button>
+              <button type="button" class="btn primary" id="learnDoneDeckBtn">덱 안으로</button>
+            </div>
+            <div class="counter" id="studyCounter"></div>
+          </div>
+
+          <div class="practice-panel" id="practicePanel">
+            <div class="practice-head">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <b>연습장</b>
+                <div class="tool-switch" role="group" aria-label="필기 도구 선택">
+                  <button type="button" class="tool-btn active" id="toolPencilBtn" data-tool="pencil">연필</button>
+                  <button type="button" class="tool-btn" id="toolBrushBtn" data-tool="brush">붓</button>
+                </div>
+              </div>
+              <div class="deck-actions">
+                <button type="button" class="btn white small" id="pencilUndoBtn">획 되돌리기</button>
+                <button type="button" class="btn danger icon-btn-round" id="pencilClearBtn" title="지우기" aria-label="지우기">×</button>
+              </div>
+            </div>
+            <canvas class="pencil-canvas" id="pencilCanvas" width="520" height="260"></canvas>
+            <div class="helper" id="practiceHelper">종이 결을 따라 긁히는 연필로 적으면서 단어를 외워 보세요.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 퀴즈 뷰 -->
+    <section class="view" id="quizView">
+      <div class="study-layout">
+        <div class="backline">
+          <button type="button" class="back" id="quizBack">← 덱 안으로</button>
+          <span class="pill" id="quizDeckName"></span>
+        </div>
+        <div class="eyebrow" id="quizModeLabel">MEANING QUIZ</div>
+        <div class="progress-track"><div class="progress-fill" id="quizProgress"></div></div>
+        <div class="quiz-card" id="quizActiveBox">
+          <div class="quiz-prompt">
+            <div class="quiz-acc-above" id="quizAccAbove" style="display:none"></div>
+            <div class="card-main" id="quizPrompt"></div>
+            <div class="card-sub" id="quizPromptSub" style="display:none"></div>
+          </div>
+          <div class="input-row">
+            <input class="answer-input" id="answerInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="정답을 입력하세요">
+            <button type="button" class="btn danger tiny-erase" data-erase-for="answerInput" aria-label="한 글자 지우기">⌫</button>
+          </div>
+          <div class="draw-box" id="quizDrawBox">
+            <div class="draw-box-top">
+              <div class="deck-actions">
+                <button type="button" class="btn white small" id="quizDrawUndo">획 되돌리기</button>
+                <button type="button" class="btn white icon-btn-round" id="quizDrawClear" title="지우기" aria-label="지우기">×</button>
+              </div>
+            </div>
+            <canvas class="hw-canvas" id="quizDrawCanvas" width="560" height="190"></canvas>
+            <div class="hw-candidates" id="quizDrawCandidates"></div>
+          </div>
+          <div class="feedback" id="quizFeedback" aria-live="polite"></div>
+          <div class="quiz-actions">
+            <button type="button" class="btn soft" id="skipQuiz">모르겠어요</button>
+            <button type="button" class="btn primary" id="checkAnswer">정답 확인</button>
+            <button type="button" class="btn primary" id="quizNext" style="display:none">다음 문제 →</button>
+          </div>
+        </div>
+        <div class="quiz-card quiz-done" id="quizDoneBox" style="display:none">
+          <div class="done-badge">완료!</div>
+          <h2 id="quizDoneTitle">퀴즈를 모두 풀었어요!</h2>
+          <p id="quizDoneSummary"></p>
+          <div class="card-controls">
+            <button type="button" class="btn soft" id="quizRetryBtn">다시 풀기</button>
+            <button type="button" class="btn primary" id="quizDoneDeckBtn">덱 안으로</button>
+          </div>
+        </div>
+        <div class="counter" id="quizCounter"></div>
+      </div>
+    </section>
+
+    <!-- 덱 워크스페이스 뷰: 파트 목록 + 카드 목록 -->
+    <section class="view" id="manageView">
+      <div class="study-layout">
+        <div class="backline">
+          <button type="button" class="back" id="manageBack">← 덱 목록으로</button>
+        </div>
+        <div class="hero" style="margin-top:0">
+          <div>
+            <div class="eyebrow">DECK WORKSPACE</div>
+            <h1 id="manageTitle">덱 이름</h1>
+            <p class="sub">파트를 눌러 아래 카드 목록을 바로 전환하거나, 수정 모드로 순서를 바꾸고 이름을 고쳐 보세요.</p>
+          </div>
+        </div>
+        <div class="deck-inner-bar">
+          <button type="button" class="btn soft" id="innerLearnBtn">카드 학습</button>
+          <button type="button" class="btn primary" id="innerQuizBtn">퀴즈 시작</button>
+        </div>
+        <div class="panel">
+          <div class="section-head" style="margin-top:0">
+            <h2>파트 목록</h2>
+            <div class="deck-actions">
+              <button type="button" class="btn soft icon-btn-round" id="addPartBtn" title="파트 추가" aria-label="파트 추가">+</button>
+              <button type="button" class="btn soft small" id="togglePartEditBtn">수정</button>
+            </div>
+          </div>
+          <div id="manageParts" class="part-zones"></div>
+        </div>
+        <div style="height:16px"></div>
+        <div class="panel">
+          <div class="section-head" style="margin-top:0">
+            <h2 id="manageCardListTitle">카드 목록</h2>
+            <div class="deck-actions">
+              <button type="button" class="btn primary icon-btn-round" id="addCardBtn" title="카드 추가" aria-label="카드 추가">+</button>
+              <button type="button" class="btn soft small" id="toggleSlotEditBtn">수정</button>
+              <span class="sub" id="manageCount"></span>
+            </div>
+          </div>
+          <div id="manageCards" class="card-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="footer">모아 나만의 학습 공간 · 데이터는 이 브라우저에 저장됩니다.</div>
+</div>
+
+<!-- 화면 오른쪽 아래 작은 동그라미 테마 전환 버튼 -->
+<button type="button" class="theme-circle-btn" id="themeToggleBtn" title="딸기 쇼트케이크 테마 전환" aria-label="딸기 쇼트케이크 테마 전환">
+  <span class="theme-circle-dot" aria-hidden="true"></span>
+</button>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h2 id="modalTitle">새 덱 만들기</h2>
+      <div class="modal-head-right" id="modalHeadActions"></div>
+      <button type="button" class="close" id="closeModal" aria-label="닫기">×</button>
+    </div>
+    <div id="modalBody"></div>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+"use strict";
+
+const DB_NAME = "moa-study-db";
+const DB_VERSION = 1;
+const STORE = "app";
+const THEME_STORAGE_KEY = "moa_study_theme_v1";
+const THEME_ORDER = ["default", "strawberry", "mintchoco"];
+const THEME_LABELS = {
+  default: "기본 테마",
+  strawberry: "딸기 쇼트케이크 테마",
+  mintchoco: "민트초코케이크 테마"
+};
+const FALLBACK_DECKS_KEY = "moa_study_decks_fallback_v1";
+
+const LANG_LABELS = {
+  "ko": "한국어",
+  "en": "영어 (English)",
+  "ja": "일본어 (가나·한자)",
+  "zh-Hant": "중국어 번체",
+  "zh-Hans": "중국어 간체"
+};
+
+const KANJI_REGEX = /[\u3400-\u4dbf\u4e00-\u9faf\uf900-\ufaff]/;
+const KANA_REGEX = /[\u3040-\u309f\u30a0-\u30ff-]/;
+const DEFAULT_SLOT_ORDER = ["front", "reading", "answer"];
+
+let db = null;
+let decks = [];
+let activeDeckId = null;
+let selectedPartId = null;
+let partEditMode = false;
+let slotEditMode = false;
+let currentTheme = "default";
+
+let studyCards = [];
+let studyIndex = 0;
+let studyRevealStep = 0;
+let studySelectedPartIds = [];
+let unknownSessionCards = [];
+
+let quizCards = [];
+let quizIndex = 0;
+let quizAnswered = false;
+let quizCorrectCount = 0;
+let quizSelectedPartIds = [];
+let quizLowAccOnly = false;
+let quizAskType = "meaning";
+let quizQuestionCount = null;
+let quizUseCustomCount = false;
+let wrongSessionCards = [];
+let quizRound = 1;
+let quizTotalSolvedCount = 0;
+let quizTotalCorrectCount = 0;
+
+let currentView = "home";
+let editingCardId = null;
+let modalMode = null;
+let toastTimer = null;
+
+let cardSwipeStartX = 0;
+let cardSwipeDeltaX = 0;
+let cardSwiping = false;
+let cardSwipeMoved = false;
+let cardSwipePointerId = null;
+
+const drawPads = {};
+
+const $ = id => document.getElementById(id);
+const uid = () => (crypto && typeof crypto.randomUUID === "function")
+  ? crypto.randomUUID()
+  : "id-" + Date.now() + "-" + Math.random().toString(16).slice(2);
+const esc = v => String(v ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const normalize = v => String(v ?? "").normalize("NFKC").trim().replace(/\s+/gu, " ").toLocaleLowerCase();
+const hasKanji = t => KANJI_REGEX.test(String(t || ""));
+const hasKana = t => KANA_REGEX.test(String(t || ""));
+const classifyScript = t => {
+  const s = String(t || "").trim();
+  if (!s) return "other";
+  if (hasKanji(s)) return "kanji";
+  if (hasKana(s)) return "kana";
+  return "other";
+};
+const normalizeSlotOrder = order => {
+  const valid = Array.isArray(order) ? order.filter(k => DEFAULT_SLOT_ORDER.includes(k)) : [];
+  const seen = new Set(valid);
+  for (const k of DEFAULT_SLOT_ORDER) {
+    if (!seen.has(k)) {
+      valid.push(k);
+      seen.add(k);
+    }
+  }
+  return valid;
+};
+const getDeckLangLabel = lang => LANG_LABELS[lang] || LANG_LABELS.en;
+const isJapaneseDeck = deck => (deck?.lang || "en") === "ja";
+const hasReading = card => !!(card && String(card.reading || "").trim());
+const allCardsHaveReading = cards => Array.isArray(cards) && cards.length > 0 && cards.every(hasReading);
+
+const shuffleArray = arr => {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+};
+const pickRandomSubset = (arr, limit) => {
+  const shuffled = shuffleArray(arr);
+  if (!limit || limit >= shuffled.length) return shuffled;
+  return shuffled.slice(0, Math.max(1, limit));
+};
+
+function createInitialSampleDecks() {
+  return [];
+}
+
+function runFlipAnimation(elements, mutateDomFn) {
+  const validEls = elements.filter(Boolean);
+  const beforeRects = new Map();
+  for (const el of validEls) {
+    beforeRects.set(el, el.getBoundingClientRect());
+  }
+  mutateDomFn();
+  for (const el of validEls) {
+    if (!el.isConnected) continue;
+    const prev = beforeRects.get(el);
+    if (!prev) continue;
+    const next = el.getBoundingClientRect();
+    const dx = prev.left - next.left;
+    const dy = prev.top - next.top;
+    if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) continue;
+    el.classList.add("flip-anim");
+    el.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+  }
+  void document.body.offsetHeight;
+  requestAnimationFrame(() => {
+    for (const el of validEls) {
+      if (!el.isConnected) continue;
+      el.classList.remove("flip-anim");
+      el.style.transform = "";
+    }
+  });
+}
+
+function seededRand(n) {
+  const x = Math.sin(n * 12.9898 + 78.233) * 43758.5453;
+  return x - Math.floor(x);
+}
+function paperGrainFactor(x, y) {
+  const gx = Math.sin(x * 1.37 + y * 0.41) * 43758.5453;
+  const gy = Math.cos(y * 1.53 - x * 0.37) * 24634.6345;
+  const n1 = gx - Math.floor(gx);
+  const n2 = gy - Math.floor(gy);
+  return n1 * 0.6 + n2 * 0.4;
+}
+function buildSmoothSamples(pts, stepSize = 2.0) {
+  if (!pts || pts.length < 2) return (pts || []).slice();
+  const samples = [pts[0]];
+  for (let i = 1; i < pts.length; i++) {
+    const prev = pts[i - 1];
+    const curr = pts[i];
+    const dist = Math.hypot(curr.x - prev.x, curr.y - prev.y);
+    const steps = Math.max(1, Math.ceil(dist / stepSize));
+    for (let s = 1; s <= steps; s++) {
+      const t = s / steps;
+      samples.push({
+        x: prev.x + (curr.x - prev.x) * t,
+        y: prev.y + (curr.y - prev.y) * t
+      });
+    }
+  }
+  return samples;
+}
+function brushThicknessAt(t) {
+  const entry = Math.min(1, t / 0.14);
+  const exit = Math.min(1, (1 - t) / 0.18);
+  const smoothEntry = entry * entry * (3 - 2 * entry);
+  const smoothExit = exit * exit * (3 - 2 * exit);
+  const body = Math.min(smoothEntry, smoothExit);
+  return 1.5 + 7.2 * (0.22 + 0.78 * body);
+}
+function splitMultiAnswers(raw) {
+  return String(raw ?? "")
+    .split(/\r?\n|,|\||·/u)
+    .map(s => s.trim())
+    .filter(Boolean);
+}
+function expandHadaVerbVariants(answerText) {
+  const trimmed = String(answerText ?? "").normalize("NFKC").trim().replace(/\s+/gu, "");
+  const variants = [];
+  if (trimmed) variants.push(normalize(trimmed));
+  if (trimmed.endsWith("하다") && trimmed.length > 2) {
+    const stem = trimmed.slice(0, -2).trim();
+    if (stem) variants.push(normalize(stem));
+  }
+  return variants;
+}
+function getUniqueAnswers(card) {
+  const rawList = [card?.answer, ...(Array.isArray(card?.accepted) ? card.accepted : [])].flatMap(splitMultiAnswers);
+  const seen = new Set();
+  const out = [];
+  for (const item of rawList) {
+    const key = normalize(item);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push(item);
+  }
+  return out;
+}
+function formatAllAnswersText(card) {
+  const list = getUniqueAnswers(card);
+  return list.length ? list.join(" / ") : String(card?.answer || "");
+}
+function appendMultiValue(current, nextPiece) {
+  const piece = String(nextPiece || "").trim();
+  if (!piece) return current || "";
+  const cur = String(current || "").trim();
+  if (!cur) return piece;
+  const existingNorms = splitMultiAnswers(cur).map(normalize);
+  if (existingNorms.includes(normalize(piece))) return cur;
+  return cur + ", " + piece;
+}
+
+document.addEventListener("dragstart", e => {
+  e.preventDefault();
+}, { capture: true });
+
+function isSafeImageSrc(src) {
+  if (typeof src !== "string") return false;
+  return /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(src.trim());
+}
+function renderDeckCoverHtml(deck) {
+  if (deck && isSafeImageSrc(deck.coverImage)) {
+    return `<img src="${esc(deck.coverImage)}" alt="${esc(deck.name || "덱 표지")}" draggable="false">`;
+  }
+  const label = String(deck?.name || "덱").trim().slice(0, 2) || "덱";
+  return `<span>${esc(label)}</span>`;
+}
+function readImageFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    if (!file || !file.type || !file.type.startsWith("image/")) {
+      reject(new Error("not-image"));
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxSide = 256;
+        const ratio = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
+        const w = Math.max(1, Math.round((img.width || 1) * ratio));
+        const h = Math.max(1, Math.round((img.height || 1) * ratio));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        try {
+          resolve(canvas.toDataURL("image/jpeg", 0.82));
+        } catch (_) {
+          resolve(String(reader.result || ""));
+        }
+      };
+      img.onerror = () => reject(new Error("load-failed"));
+      img.src = String(reader.result || "");
+    };
+    reader.onerror = () => reject(new Error("read-failed"));
+    reader.readAsDataURL(file);
+  });
+}
+
+function getCardAccuracy(card) {
+  const attempts = Number(card.attempts || 0);
+  const correctCount = Number(card.correctCount || 0);
+  if (!attempts) return null;
+  return Math.round((correctCount / attempts) * 100);
+}
+function isLowAccuracyCard(card) {
+  const attempts = Number(card.attempts || 0);
+  const correctCount = Number(card.correctCount || 0);
+  if (!attempts) return false;
+  return (correctCount / attempts) < 0.5;
+}
+function ensureDeckParts(deck) {
+  if (!Array.isArray(deck.parts) || !deck.parts.length) {
+    deck.parts = [{ id: uid(), name: "1파트" }];
+  }
+  const defaultPartId = deck.parts[0].id;
+  deck.cards = (deck.cards || []).map(c => {
+    const validPart = deck.parts.some(p => p.id === c.partId);
+    const known = !!c.known;
+    const attempts = typeof c.attempts === "number" ? c.attempts : (known ? 1 : 0);
+    const correctCount = typeof c.correctCount === "number" ? c.correctCount : (known ? 1 : 0);
+    const reading = String(c.reading || "").trim();
+    return {
+      ...c,
+      partId: validPart ? c.partId : defaultPartId,
+      reading,
+      slotOrder: normalizeSlotOrder(c.slotOrder),
+      accepted: Array.isArray(c.accepted) ? c.accepted : [],
+      known,
+      attempts,
+      correctCount
+    };
+  });
+  return deck;
+}
+function getPartName(deck, partId) {
+  const p = deck?.parts?.find(x => x.id === partId);
+  return p ? p.name : (deck?.parts?.[0]?.name || "1파트");
+}
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    if (typeof indexedDB === "undefined") {
+      reject(new Error("indexedDB unavailable"));
+      return;
+    }
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = () => {
+      const d = req.result;
+      if (!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE, { keyPath: "key" });
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+function dbGet(key) {
+  return new Promise(resolve => {
+    if (!db) {
+      try {
+        const raw = localStorage.getItem("moa_db_" + key);
+        resolve(raw ? JSON.parse(raw) : undefined);
+      } catch (_) {
+        resolve(undefined);
+      }
+      return;
+    }
+    try {
+      const tx = db.transaction(STORE, "readonly");
+      const r = tx.objectStore(STORE).get(key);
+      r.onsuccess = () => resolve(r.result?.value);
+      r.onerror = () => resolve(undefined);
+    } catch (_) {
+      resolve(undefined);
+    }
+  });
+}
+function dbPut(key, value) {
+  return new Promise(resolve => {
+    try {
+      localStorage.setItem("moa_db_" + key, JSON.stringify(value));
+    } catch (_) {}
+    if (!db) return resolve();
+    try {
+      const tx = db.transaction(STORE, "readwrite");
+      tx.objectStore(STORE).put({ key, value });
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    } catch (_) {
+      resolve();
+    }
+  });
+}
+async function save() {
+  try {
+    localStorage.setItem(FALLBACK_DECKS_KEY, JSON.stringify(decks));
+  } catch (_) {}
+  await dbPut("decks", decks);
+}
+
+function applyTheme(themeName, persist = true) {
+  const safeTheme = THEME_ORDER.includes(themeName) ? themeName : "default";
+  currentTheme = safeTheme;
+  if (safeTheme === "default") {
+    document.documentElement.removeAttribute("data-theme");
+    document.body.removeAttribute("data-theme");
+  } else {
+    document.documentElement.setAttribute("data-theme", safeTheme);
+    document.body.setAttribute("data-theme", safeTheme);
+  }
+  const btn = $("themeToggleBtn");
+  if (btn) {
+    const nextIdx = (THEME_ORDER.indexOf(safeTheme) + 1) % THEME_ORDER.length;
+    const nextTheme = THEME_ORDER[nextIdx];
+    const label = `${THEME_LABELS[nextTheme]}로 전환`;
+    btn.title = label;
+    btn.setAttribute("aria-label", label);
+  }
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) {
+    const colorMap = { default: "#fff2f4", strawberry: "#fce6ec", mintchoco: "#e4f7f2" };
+    metaTheme.setAttribute("content", colorMap[safeTheme] || "#fff2f4");
+  }
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, safeTheme);
+  } catch (_) {}
+  if (persist) {
+    dbPut("theme", safeTheme).catch(() => {});
+  }
+}
+
+async function load() {
+  let localTheme = null;
+  try { localTheme = localStorage.getItem(THEME_STORAGE_KEY); } catch (_) {}
+  const dbTheme = await dbGet("theme");
+  const chosenTheme = dbTheme || localTheme || "default";
+  applyTheme(chosenTheme, false);
+
+  let loadedDecks = await dbGet("decks");
+  if (!Array.isArray(loadedDecks)) {
+    try {
+      const rawFallback = localStorage.getItem(FALLBACK_DECKS_KEY);
+      if (rawFallback) {
+        const parsed = JSON.parse(rawFallback);
+        if (Array.isArray(parsed)) loadedDecks = parsed;
+      }
+    } catch (_) {}
+  }
+
+  if (!Array.isArray(loadedDecks) || loadedDecks.length === 0) {
+    decks = [];
+  } else {
+    decks = loadedDecks.map(d => ensureDeckParts({
+      ...d,
+      lang: d.lang && LANG_LABELS[d.lang] ? d.lang : "en",
+      coverImage: isSafeImageSrc(d.coverImage) ? d.coverImage : ""
+    }));
+  }
+  renderHome();
+}
+
+function toast(message) {
+  const el = $("toast");
+  el.textContent = message;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2300);
+}
+
+function showView(name) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  $(name + "View").classList.add("active");
+  document.body.classList.toggle("learning-active", name === "study");
+  if (name !== "study") resetFlashcardSwipeVisual();
+  if (name !== "quiz" && drawPads.quiz) drawPads.quiz.resetCompletely();
+  currentView = name;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function renderHome() {
+  const allCards = decks.flatMap(d => d.cards);
+  $("statDecks").textContent = decks.length;
+  $("statCards").textContent = allCards.length;
+  $("deckCount").textContent = decks.length + "개의 덱";
+  const grid = $("deckGrid");
+  if (!decks.length) {
+    grid.innerHTML = '<div class="empty"><b>아직 만든 덱이 없어요.</b>우측 상단의 <b>+</b> 버튼으로 첫 덱을 만들고 나만의 카드 학습을 시작해 보세요.</div>';
+    return;
+  }
+  grid.innerHTML = decks.map((d, idx) => `
+    <article class="deck-card" draggable="false" data-open-deck="${esc(d.id)}">
+      <div class="deck-top">
+        <div class="deck-top-left">
+          <div class="deck-icon">${renderDeckCoverHtml(d)}</div>
+          <span class="lang-badge">${esc(getDeckLangLabel(d.lang))}</span>
+          <span class="part-chip">${d.parts.length}개 파트</span>
+        </div>
+        <div class="deck-actions">
+          ${idx > 0 ? `<button type="button" class="text-btn" data-action="movedeckup" data-id="${esc(d.id)}" title="위로 이동">↑</button>` : ""}
+          ${idx < decks.length - 1 ? `<button type="button" class="text-btn" data-action="movedeckdown" data-id="${esc(d.id)}" title="아래로 이동">↓</button>` : ""}
+          <button type="button" class="text-btn" data-action="editdeck" data-id="${esc(d.id)}">수정</button>
+          <button type="button" class="text-btn" data-action="deletedeck" data-id="${esc(d.id)}" title="덱 삭제" aria-label="덱 삭제">×</button>
+        </div>
+      </div>
+      <h3>${esc(d.name)}</h3>
+      <p>${d.cards.length}개 카드${d.note ? ` · ${esc(d.note)}` : ""}</p>
+      <div class="deck-bottom"><span>덱 열기 →</span></div>
+    </article>
+  `).join("");
+}
+
+function getDeck(id = activeDeckId) {
+  const d = decks.find(x => x.id === id);
+  return d ? ensureDeckParts(d) : null;
+}
+
+function openModal(title, body, actions, headActions = "") {
+  $("modalTitle").textContent = title;
+  $("modalBody").innerHTML = body;
+  $("modalHeadActions").innerHTML = headActions;
+  $("modalActions").innerHTML = actions;
+  $("modalBackdrop").classList.add("open");
+  bindEraseButtons($("modalBody"));
+}
+function closeModal() {
+  document.body.classList.remove("is-drawing");
+  $("modalBackdrop").classList.remove("open");
+  $("modalHeadActions").innerHTML = "";
+  modalMode = null;
+  editingCardId = null;
+  Object.keys(drawPads).forEach(key => {
+    if (key.startsWith("modal")) {
+      if (drawPads[key]) drawPads[key].resetCompletely();
+      delete drawPads[key];
+    }
+  });
+}
+$("closeModal").addEventListener("click", closeModal);
+$("modalBackdrop").addEventListener("click", e => {
+  if (e.target === $("modalBackdrop")) closeModal();
+});
+
+function getPoint(canvas, e, offsetMs = 0) {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: (e.clientX - rect.left) * (canvas.width / Math.max(1, rect.width)),
+    y: (e.clientY - rect.top) * (canvas.height / Math.max(1, rect.height)),
+    t: Date.now() + offsetMs
+  };
+}
+function drawPencilStroke(ctx, pts) {
+  if (!pts || !pts.length) return;
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  const width = 5.4;
+  if (pts.length === 1) {
+    ctx.fillStyle = "rgba(58, 45, 51, 0.64)";
+    ctx.beginPath();
+    ctx.arc(pts[0].x, pts[0].y, width * 0.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    return;
+  }
+  const samples = buildSmoothSamples(pts, 2.0);
+  ctx.strokeStyle = "rgba(66, 52, 58, 0.36)";
+  ctx.lineWidth = width;
+  ctx.beginPath();
+  ctx.moveTo(samples[0].x, samples[0].y);
+  for (let i = 1; i < samples.length; i++) {
+    ctx.lineTo(samples[i].x, samples[i].y);
+  }
+  ctx.stroke();
+  const halfBand = width * 0.46;
+  for (let i = 1; i < samples.length; i++) {
+    const p0 = samples[i - 1];
+    const p1 = samples[i];
+    const dx = p1.x - p0.x;
+    const dy = p1.y - p0.y;
+    const len = Math.hypot(dx, dy);
+    if (len < 0.001) continue;
+    const nx = -dy / len;
+    const ny = dx / len;
+    const midX = (p0.x + p1.x) * 0.5;
+    const midY = (p0.y + p1.y) * 0.5;
+    for (let g = 0; g < 9; g++) {
+      const seed = i * 31 + g * 11;
+      const r = seededRand(seed);
+      const lat = (r * 2 - 1) * halfBand;
+      const along = (seededRand(seed + 2) - 0.5) * 1.4;
+      const px = midX + nx * lat + (dx / len) * along;
+      const py = midY + ny * lat + (dy / len) * along;
+      const grain = paperGrainFactor(px, py);
+      const centerWeight = 1 - Math.min(1, Math.abs(lat) / Math.max(0.001, halfBand));
+      if (grain > 0.32 + (1 - centerWeight) * 0.18) {
+        const alpha = (0.14 + grain * 0.36) * (0.55 + centerWeight * 0.45);
+        ctx.fillStyle = `rgba(42, 32, 37, ${alpha.toFixed(2)})`;
+        ctx.fillRect(px - 0.7, py - 0.7, 1.4, 1.4);
+      }
+    }
+  }
+  ctx.restore();
+}
+function drawBrushStroke(ctx, pts) {
+  if (!pts || !pts.length) return;
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  if (pts.length === 1) {
+    ctx.fillStyle = "rgba(32, 20, 26, 0.92)";
+    ctx.beginPath();
+    ctx.arc(pts[0].x, pts[0].y, 3.0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    return;
+  }
+  const samples = buildSmoothSamples(pts, 2.0);
+  const cumDist = [0];
+  let totalLen = 0;
+  for (let i = 1; i < samples.length; i++) {
+    totalLen += Math.hypot(samples[i].x - samples[i - 1].x, samples[i].y - samples[i - 1].y);
+    cumDist.push(totalLen);
+  }
+  if (totalLen < 0.001) {
+    ctx.restore();
+    return;
+  }
+  ctx.fillStyle = "rgba(32, 20, 26, 0.92)";
+  ctx.strokeStyle = "rgba(32, 20, 26, 0.92)";
+  for (let i = 1; i < samples.length; i++) {
+    const a = samples[i - 1];
+    const b = samples[i];
+    const t = cumDist[i] / totalLen;
+    const radius = brushThicknessAt(t) * 0.5;
+    ctx.lineWidth = radius * 2;
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, radius, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+function renderAllStrokes(ctx, canvas, strokes, tool = "pencil") {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const isBrush = tool === "brush";
+  for (const s of strokes) {
+    if (!s || !s.length) continue;
+    if (isBrush) drawBrushStroke(ctx, s);
+    else drawPencilStroke(ctx, s);
+  }
+}
+function prioritizeCandidates(candidates, preferScript) {
+  if (!preferScript) return candidates;
+  const primary = [];
+  const secondary = [];
+  for (const item of candidates) {
+    if (classifyScript(item) === preferScript) primary.push(item);
+    else secondary.push(item);
+  }
+  return [...primary, ...secondary];
+}
+
+function getItcLang(lang) {
+  if (lang === "ko") return { apiLang: "ko", itc: "ko-t-i0-handwrit" };
+  if (lang === "ja") return { apiLang: "ja", itc: "ja-t-i0-handwrit" };
+  if (lang === "zh-Hant") return { apiLang: "zh-Hant", itc: "zh-hant-t-i0-handwrit" };
+  if (lang === "zh-Hans") return { apiLang: "zh-Hans", itc: "zh-hans-t-i0-handwrit" };
+  return { apiLang: "en", itc: "en-t-i0-handwrit" };
+}
+async function recognizeInk(strokes, lang, width, height) {
+  const { apiLang, itc } = getItcLang(lang);
+  const ink = strokes.map(s => [
+    s.map(p => Math.round(p.x)),
+    s.map(p => Math.round(p.y)),
+    s.map(p => Math.round(p.t))
+  ]);
+  try {
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 3200) : null;
+    const res = await fetch("https://inputtools.google.com/request?itc=" + encodeURIComponent(itc) + "&app=translate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        options: "enable_pre_space",
+        requests: [{ writing_guide: { writing_area_width: width, writing_area_height: height }, ink, language: apiLang }]
+      }),
+      signal: controller ? controller.signal : undefined
+    });
+    if (timer) clearTimeout(timer);
+    if (!res.ok) return [];
+    const data = await res.json();
+    const raw = data?.[1]?.[0]?.[1];
+    return Array.isArray(raw) ? [...new Set(raw.map(x => String(x || "").trim()).filter(Boolean))].slice(0, 8) : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function createSimplePad(canvas, opts = {}) {
+  if (!canvas) return null;
+  const ctx = canvas.getContext("2d");
+  const autoRecognize = opts.autoRecognize !== false;
+  const multiInsert = !!opts.multiInsert;
+  const pad = {
+    canvas,
+    ctx,
+    strokes: [],
+    drawing: false,
+    activePointerId: null,
+    autoTimer: null,
+    recognizeSeq: 0,
+    targetEl: opts.targetEl || null,
+    candidatesEl: opts.candidatesEl || null,
+    lang: opts.lang || "en",
+    preferScript: opts.preferScript || null,
+    multiInsert,
+    onCandidateApplied: typeof opts.onCandidateApplied === "function" ? opts.onCandidateApplied : null,
+    tool: opts.tool || "pencil",
+    setTool(nextTool) {
+      pad.tool = nextTool === "brush" ? "brush" : "pencil";
+      renderAllStrokes(ctx, canvas, pad.strokes, pad.tool);
+    },
+    resetCompletely() {
+      if (pad.autoTimer) { clearTimeout(pad.autoTimer); pad.autoTimer = null; }
+      pad.recognizeSeq += 1;
+      if (pad.activePointerId !== null) {
+        try { canvas.releasePointerCapture(pad.activePointerId); } catch (_) {}
+      }
+      pad.drawing = false;
+      pad.activePointerId = null;
+      document.body.classList.remove("is-drawing");
+      pad.strokes = [];
+      if (pad.candidatesEl) pad.candidatesEl.innerHTML = "";
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    },
+    configure({ targetEl, candidatesEl, lang, preferScript, multiInsert: nextMulti, onCandidateApplied } = {}) {
+      pad.resetCompletely();
+      if (targetEl !== undefined) pad.targetEl = targetEl;
+      if (candidatesEl !== undefined) pad.candidatesEl = candidatesEl;
+      if (lang) pad.lang = lang;
+      if (preferScript !== undefined) pad.preferScript = preferScript;
+      if (typeof nextMulti === "boolean") pad.multiInsert = nextMulti;
+      if (typeof onCandidateApplied === "function") pad.onCandidateApplied = onCandidateApplied;
+      else if (onCandidateApplied === null) pad.onCandidateApplied = null;
+    },
+    setTarget(nextTargetEl, nextLang, nextMultiInsert, nextOnCandidateApplied, nextPreferScript = null) {
+      if (pad.autoTimer) { clearTimeout(pad.autoTimer); pad.autoTimer = null; }
+      pad.recognizeSeq += 1;
+      pad.targetEl = nextTargetEl || null;
+      if (nextLang) pad.lang = nextLang;
+      pad.preferScript = nextPreferScript || null;
+      if (typeof nextMultiInsert === "boolean") pad.multiInsert = nextMultiInsert;
+      if (typeof nextOnCandidateApplied === "function") pad.onCandidateApplied = nextOnCandidateApplied;
+      else if (nextOnCandidateApplied === null) pad.onCandidateApplied = null;
+      if (pad.candidatesEl) pad.candidatesEl.innerHTML = "";
+      if (pad.strokes.length && pad.candidatesEl) pad.triggerRecognize();
+    },
+    clear() { pad.resetCompletely(); },
+    undo() {
+      if (pad.autoTimer) { clearTimeout(pad.autoTimer); pad.autoTimer = null; }
+      pad.recognizeSeq += 1;
+      pad.drawing = false;
+      pad.activePointerId = null;
+      document.body.classList.remove("is-drawing");
+      pad.strokes.pop();
+      if (pad.candidatesEl) pad.candidatesEl.innerHTML = "";
+      renderAllStrokes(ctx, canvas, pad.strokes, pad.tool);
+      if (autoRecognize && pad.strokes.length) pad.scheduleRecognize();
+    },
+    async triggerRecognize() {
+      if (!pad.strokes.length) {
+        if (pad.candidatesEl) pad.candidatesEl.innerHTML = "";
+        return;
+      }
+      const seq = ++pad.recognizeSeq;
+      const snapshot = pad.strokes.map(s => s.map(p => ({ ...p })));
+      const rawCandidates = await recognizeInk(snapshot, pad.lang, canvas.width, canvas.height);
+      if (seq !== pad.recognizeSeq || !pad.strokes.length) return;
+      if (!pad.candidatesEl) return;
+      const candidates = prioritizeCandidates(rawCandidates, pad.preferScript);
+      pad.candidatesEl.innerHTML = "";
+      if (!candidates.length) {
+        pad.candidatesEl.innerHTML = '<span class="helper" style="margin:0">인식된 글자가 없어요. 직접 입력하거나 다시 그려 보세요.</span>';
+        return;
+      }
+      candidates.forEach(ch => {
+        const isKanaCandidate = classifyScript(ch) === "kana";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn soft small";
+        btn.innerHTML = isKanaCandidate ? `${esc(ch)}<span class="script-tag">가</span>` : esc(ch);
+        let handledImmediate = false;
+        const applyNow = () => {
+          if (seq !== pad.recognizeSeq) return;
+          if (pad.targetEl && !pad.targetEl.disabled) {
+            pad.targetEl.value = pad.multiInsert ? appendMultiValue(pad.targetEl.value, ch) : ((pad.targetEl.value || "") + ch);
+            pad.targetEl.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          pad.resetCompletely();
+          if (pad.onCandidateApplied) pad.onCandidateApplied(ch);
+        };
+        btn.addEventListener("pointerdown", e => {
+          e.preventDefault();
+          e.stopPropagation();
+          handledImmediate = true;
+          applyNow();
+          setTimeout(() => { handledImmediate = false; }, 250);
+        }, { passive: false });
+        btn.addEventListener("click", e => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (handledImmediate) return;
+          applyNow();
+        });
+        pad.candidatesEl.appendChild(btn);
+      });
+    },
+    scheduleRecognize() {
+      if (pad.autoTimer) clearTimeout(pad.autoTimer);
+      const seq = pad.recognizeSeq;
+      pad.autoTimer = setTimeout(() => {
+        pad.autoTimer = null;
+        if (seq === pad.recognizeSeq && !pad.drawing && pad.strokes.length) {
+          pad.triggerRecognize();
+        }
+      }, 420);
+    }
+  };
+
+  const handleSelectStart = e => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  canvas.addEventListener("selectstart", handleSelectStart);
+  canvas.addEventListener("dragstart", handleSelectStart);
+  canvas.addEventListener("touchstart", e => {
+    if (pad.targetEl && pad.targetEl.disabled) return;
+    e.preventDefault();
+    e.stopPropagation();
+  }, { passive: false });
+  canvas.addEventListener("touchmove", e => {
+    if (!pad.drawing) return;
+    e.preventDefault();
+    e.stopPropagation();
+  }, { passive: false });
+
+  const handleDown = e => {
+    if (pad.targetEl && pad.targetEl.disabled) return;
+    if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+    if (pad.autoTimer) { clearTimeout(pad.autoTimer); pad.autoTimer = null; }
+    pad.recognizeSeq += 1;
+    e.preventDefault();
+    e.stopPropagation();
+    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    pad.activePointerId = e.pointerId;
+    pad.drawing = true;
+    document.body.classList.add("is-drawing");
+    const p = getPoint(canvas, e);
+    pad.strokes.push([p]);
+    renderAllStrokes(ctx, canvas, pad.strokes, pad.tool);
+  };
+  const handleMove = e => {
+    if (!pad.drawing || e.pointerId !== pad.activePointerId) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const stroke = pad.strokes[pad.strokes.length - 1];
+    if (!stroke) return;
+    const p = getPoint(canvas, e);
+    const last = stroke[stroke.length - 1];
+    if (last && Math.hypot(p.x - last.x, p.y - last.y) < 1.2) return;
+    stroke.push(p);
+    renderAllStrokes(ctx, canvas, pad.strokes, pad.tool);
+  };
+  const handleUp = e => {
+    if (e && e.pointerId !== undefined && pad.activePointerId !== null && e.pointerId !== pad.activePointerId) return;
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    if (pad.activePointerId !== null) {
+      try { canvas.releasePointerCapture(pad.activePointerId); } catch (_) {}
+    }
+    pad.activePointerId = null;
+    pad.drawing = false;
+    document.body.classList.remove("is-drawing");
+    if (autoRecognize && pad.strokes.length) pad.scheduleRecognize();
+  };
+  canvas.addEventListener("pointerdown", handleDown, { passive: false });
+  canvas.addEventListener("pointermove", handleMove, { passive: false });
+  canvas.addEventListener("pointerup", handleUp, { passive: false });
+  canvas.addEventListener("pointercancel", e => {
+    if (e && e.pointerId !== undefined && pad.activePointerId !== null && e.pointerId !== pad.activePointerId) return;
+    pad.activePointerId = null;
+    pad.drawing = false;
+    document.body.classList.remove("is-drawing");
+  });
+
+  if (opts.undoBtn) opts.undoBtn.onclick = () => pad.undo();
+  if (opts.clearBtn) opts.clearBtn.onclick = () => pad.resetCompletely();
+  return pad;
+}
+
+let practicePad = null;
+(function initPracticePad() {
+  practicePad = createSimplePad($("pencilCanvas"), {
+    undoBtn: $("pencilUndoBtn"),
+    clearBtn: $("pencilClearBtn"),
+    autoRecognize: false,
+    tool: "pencil"
+  });
+  const selectTool = tool => {
+    const next = tool === "brush" ? "brush" : "pencil";
+    if (practicePad) practicePad.setTool(next);
+    $("toolPencilBtn").classList.toggle("active", next === "pencil");
+    $("toolBrushBtn").classList.toggle("active", next === "brush");
+    $("practiceHelper").textContent = next === "brush"
+      ? "붓으로 획을 그리며 단어를 외워 보세요."
+      : "종이 결을 따라 긁히는 연필로 적으면서 단어를 외워 보세요.";
+  };
+  $("toolPencilBtn").addEventListener("click", () => selectTool("pencil"));
+  $("toolBrushBtn").addEventListener("click", () => selectTool("brush"));
+  $("togglePracticeBtn").addEventListener("click", () => {
+    const opened = $("practicePanel").classList.toggle("open");
+    $("studyLayout").classList.toggle("with-practice", opened);
+  });
+})();
+
+function eraseLastChar(el) {
+  if (!el || el.disabled) return;
+  el.value = Array.from(el.value || "").slice(0, -1).join("");
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+}
+function bindEraseButtons(container = document) {
+  container.querySelectorAll("[data-erase-for]").forEach(btn => {
+    if (btn.dataset.eraseBound === "1") return;
+    btn.dataset.eraseBound = "1";
+    btn.addEventListener("click", () => eraseLastChar($(btn.dataset.eraseFor)));
+  });
+}
+
+function setupDrawPad(key, opts) {
+  if (drawPads[key]) {
+    drawPads[key].configure({
+      targetEl: $(opts.targetId),
+      candidatesEl: $(opts.candidatesId),
+      lang: opts.lang || "en",
+      preferScript: opts.preferScript || null,
+      multiInsert: !!opts.multiInsert,
+      onCandidateApplied: opts.onCandidateApplied || null
+    });
+    if (opts.undoId && $(opts.undoId)) $(opts.undoId).onclick = () => drawPads[key].undo();
+    if (opts.clearId && $(opts.clearId)) $(opts.clearId).onclick = () => drawPads[key].resetCompletely();
+    return drawPads[key];
+  }
+  const pad = createSimplePad($(opts.canvasId), {
+    targetEl: $(opts.targetId),
+    candidatesEl: $(opts.candidatesId),
+    lang: opts.lang || "en",
+    preferScript: opts.preferScript || null,
+    undoBtn: opts.undoId ? $(opts.undoId) : null,
+    clearBtn: opts.clearId ? $(opts.clearId) : null,
+    autoRecognize: opts.autoRecognize !== false,
+    multiInsert: !!opts.multiInsert,
+    onCandidateApplied: opts.onCandidateApplied || null,
+    tool: "pencil"
+  });
+  drawPads[key] = pad;
+  return pad;
+}
+
+function bindDrawPadToInput(inputId, opts = {}) {
+  const inputEl = $(inputId);
+  if (!inputEl) return null;
+  const fieldEl = inputEl.closest(".field") || inputEl.parentElement;
+  if (!fieldEl) return null;
+  const padKey = opts.key || ("modal_" + inputId);
+  const canvasId = padKey + "_canvas";
+  const candidatesId = padKey + "_candidates";
+  const undoId = padKey + "_undo";
+  const clearId = padKey + "_clear";
+  const boxId = padKey + "_box";
+  const toggleId = padKey + "_toggle";
+  const startOpen = opts.defaultOpen !== false;
+  const lang = opts.lang || "ko";
+
+  let rowEl = inputEl.closest(".input-row");
+  if (!rowEl) {
+    rowEl = document.createElement("div");
+    rowEl.className = "input-row";
+    inputEl.parentNode.insertBefore(rowEl, inputEl);
+    rowEl.appendChild(inputEl);
+    const eraseBtn = document.createElement("button");
+    eraseBtn.type = "button";
+    eraseBtn.className = "btn danger tiny-erase";
+    eraseBtn.dataset.eraseFor = inputId;
+    eraseBtn.setAttribute("aria-label", "한 글자 지우기");
+    eraseBtn.textContent = "⌫";
+    rowEl.appendChild(eraseBtn);
+  }
+  if (!$(toggleId)) {
+    const toggleBtn = document.createElement("button");
+    toggleBtn.type = "button";
+    toggleBtn.id = toggleId;
+    toggleBtn.className = "btn soft small";
+    toggleBtn.style.alignSelf = "flex-start";
+    toggleBtn.textContent = startOpen ? "손글씨 접기" : "손글씨 입력";
+    rowEl.insertAdjacentElement("afterend", toggleBtn);
+    toggleBtn.addEventListener("click", () => {
+      const box = $(boxId);
+      if (!box) return;
+      const isHidden = box.style.display === "none";
+      box.style.display = isHidden ? "block" : "none";
+      toggleBtn.textContent = isHidden ? "손글씨 접기" : "손글씨 입력";
+    });
+  }
+  if (!$(boxId)) {
+    const box = document.createElement("div");
+    box.className = "draw-box";
+    box.id = boxId;
+    box.style.display = startOpen ? "block" : "none";
+    box.innerHTML = `
+      <div class="draw-box-top">
+        <div class="deck-actions">
+          <button type="button" class="btn white small" id="${esc(undoId)}">획 되돌리기</button>
+          <button type="button" class="btn white icon-btn-round" id="${esc(clearId)}" title="지우기" aria-label="지우기">×</button>
+        </div>
+      </div>
+      <canvas class="hw-canvas" id="${esc(canvasId)}" width="560" height="190"></canvas>
+      <div class="hw-candidates" id="${esc(candidatesId)}"></div>
+    `;
+    const toggleBtn = $(toggleId);
+    if (toggleBtn) toggleBtn.insertAdjacentElement("afterend", box);
+    else rowEl.insertAdjacentElement("afterend", box);
+  }
+  bindEraseButtons(fieldEl);
+  return setupDrawPad(padKey, {
+    canvasId,
+    targetId: inputId,
+    candidatesId,
+    undoId,
+    clearId,
+    lang,
+    multiInsert: !!opts.multiInsert
+  });
+}
+
+function getFilteredQuizPool(deck, chosenPartIds, lowAccOnly) {
+  let pool = deck.cards.filter(c => chosenPartIds.includes(c.partId));
+  if (lowAccOnly) pool = pool.filter(isLowAccuracyCard);
+  return pool;
+}
+
+function renderQuizTypeOptions(deck, chosenPartIds, lowAccOnly) {
+  const container = $("quizTypeOptionsBox");
+  if (!container) return;
+  const pool = getFilteredQuizPool(deck, chosenPartIds, lowAccOnly);
+  const showReadingOption = pool.length > 0 && allCardsHaveReading(pool);
+  const currentType = (!showReadingOption && quizAskType === "reading") ? "meaning" : quizAskType;
+  const readingHtml = showReadingOption
+    ? `<label class="quiz-type-option" draggable="false">
+        <input type="radio" name="quizAskType" value="reading" ${currentType === "reading" ? "checked" : ""}>
+        <span>단어 보고 발음 시험</span>
+      </label>`
+    : "";
+  container.innerHTML = `
+    <label class="quiz-type-option" draggable="false">
+      <input type="radio" name="quizAskType" value="meaning" ${currentType === "meaning" ? "checked" : ""}>
+      <span>단어 보고 뜻 시험</span>
+    </label>
+    ${readingHtml}
+    <label class="quiz-type-option" draggable="false">
+      <input type="radio" name="quizAskType" value="word" ${currentType === "word" ? "checked" : ""}>
+      <span>뜻 보고 단어 시험</span>
+    </label>
+  `;
+  container.querySelectorAll('input[name="quizAskType"]').forEach(radio => {
+    radio.addEventListener("change", () => {
+      if (radio.checked) quizAskType = radio.value;
+    });
+  });
+
+  const maxHint = $("quizMaxCountHint");
+  const countInput = $("quizCustomCountInput");
+  if (maxHint && countInput) {
+    const maxLen = pool.length;
+    if (maxLen > 0) {
+      countInput.max = String(maxLen);
+      const isEditing = document.activeElement === countInput || countInput.dataset.userEdited === "1";
+      if (!isEditing && countInput.value.trim() === "") {
+        const preset = (typeof quizQuestionCount === "number" && quizQuestionCount > 0)
+          ? Math.min(maxLen, Math.floor(quizQuestionCount))
+          : Math.min(10, maxLen);
+        countInput.value = String(Math.max(1, preset));
+      }
+      maxHint.textContent = `출제 가능: 최대 ${maxLen}문제 (틀린 문제는 섞어서 계속 다시 나와요)`;
+    } else {
+      countInput.max = "1";
+      if (document.activeElement !== countInput && countInput.dataset.userEdited !== "1") {
+        countInput.value = "1";
+      }
+      maxHint.textContent = "선택된 조건에 맞는 카드가 없어요.";
+    }
+  }
+}
+
+function openPartSelector(deck, mode) {
+  activeDeckId = deck.id;
+  ensureDeckParts(deck);
+  modalMode = "partselect";
+  const rows = deck.parts.map(p => {
+    const partCards = deck.cards.filter(c => c.partId === p.id);
+    const weakCnt = partCards.filter(isLowAccuracyCard).length;
+    const checked = selectedPartId ? p.id === selectedPartId : true;
+    return `<label class="part-check-row" draggable="false">
+      <input type="checkbox" name="selectedPart" value="${esc(p.id)}" ${checked ? "checked" : ""}>
+      <div class="part-check-info">
+        <b>${esc(p.name)}</b>
+        <small>${partCards.length}개 카드 · 정답률 50% 미만 ${weakCnt}개</small>
+      </div>
+    </label>`;
+  }).join("");
+
+  const isCustomDefault = !!quizUseCustomCount || (typeof quizQuestionCount === "number" && quizQuestionCount > 0);
+  const initialCustomValue = (typeof quizQuestionCount === "number" && quizQuestionCount > 0)
+    ? String(quizQuestionCount)
+    : "";
+
+  const quizConditionHtml = mode === "quiz"
+    ? `<div style="margin-top:12px">
+        <div class="field"><label>시험 조건</label></div>
+        <div class="quiz-type-grid" id="quizTypeOptionsBox"></div>
+      </div>
+      <div class="condition-box">
+        <label draggable="false">
+          <input type="checkbox" id="weakAccuracyOnly">
+          <span>정답률 50% 미만만 시험 보기</span>
+        </label>
+        <div class="count-setting-row">
+          <label draggable="false" style="gap:6px">
+            <input type="radio" name="quizCountMode" id="quizCountAll" value="all" ${!isCustomDefault ? "checked" : ""}>
+            <span>전체 출제</span>
+          </label>
+          <div class="count-input-wrap">
+            <label draggable="false" style="gap:6px">
+              <input type="radio" name="quizCountMode" id="quizCountCustom" value="custom" ${isCustomDefault ? "checked" : ""}>
+              <span>사용자지정 랜덤 문항</span>
+            </label>
+            <input type="text" inputmode="numeric" pattern="[0-9]*" class="count-number-input" id="quizCustomCountInput" value="${esc(initialCustomValue)}" placeholder="예: 5" aria-label="사용자지정 랜덤 문항 수">
+            <span class="helper" style="margin:0">문제</span>
+          </div>
+        </div>
+        <div class="helper" id="quizMaxCountHint" style="margin-bottom:0"></div>
+      </div>`
+    : "";
+
+  openModal(
+    mode === "quiz" ? "퀴즈 조건 및 파트 선택" : "학습할 파트 선택",
+    `<p class="sub" style="margin-bottom:10px">한 파트를 고르거나 여러 파트를 체크해 합쳐서 볼 수 있어요.</p>
+    <div class="part-selector-list">${rows}</div>
+    ${quizConditionHtml}`,
+    `<button type="button" class="btn white small" id="toggleAllParts">전체 선택/해제</button>
+    <button type="button" class="btn primary small" id="confirmPartSelect">${mode === "quiz" ? "퀴즈 시작" : "학습 시작"}</button>`
+  );
+
+  const syncQuizOptionsFromSelection = () => {
+    if (mode !== "quiz") return;
+    const chosen = [...document.querySelectorAll('input[name="selectedPart"]:checked')].map(b => b.value);
+    const lowAccOnly = !!$("weakAccuracyOnly")?.checked;
+    renderQuizTypeOptions(deck, chosen, lowAccOnly);
+  };
+
+  if (mode === "quiz") {
+    document.querySelectorAll('input[name="selectedPart"]').forEach(b => {
+      b.addEventListener("change", syncQuizOptionsFromSelection);
+    });
+    $("weakAccuracyOnly")?.addEventListener("change", syncQuizOptionsFromSelection);
+
+    const customInputEl = $("quizCustomCountInput");
+    const customRadioEl = $("quizCountCustom");
+    const allRadioEl = $("quizCountAll");
+
+    if (allRadioEl) {
+      allRadioEl.addEventListener("change", () => {
+        if (allRadioEl.checked) {
+          quizUseCustomCount = false;
+          if (customInputEl) customInputEl.dataset.userEdited = "0";
+        }
+      });
+    }
+    if (customRadioEl) {
+      customRadioEl.addEventListener("change", () => {
+        if (customRadioEl.checked) {
+          quizUseCustomCount = true;
+          if (customInputEl) customInputEl.focus();
+        }
+      });
+    }
+    if (customInputEl) {
+      customInputEl.dataset.userEdited = customInputEl.value.trim() ? "1" : "0";
+      const activateCustom = () => {
+        if (customRadioEl) customRadioEl.checked = true;
+        quizUseCustomCount = true;
+      };
+      customInputEl.addEventListener("pointerdown", activateCustom);
+      customInputEl.addEventListener("focus", activateCustom);
+      customInputEl.addEventListener("input", () => {
+        activateCustom();
+        customInputEl.dataset.userEdited = "1";
+        const digitsOnly = customInputEl.value.replace(/[^0-9]/g, "");
+        if (customInputEl.value !== digitsOnly) {
+          customInputEl.value = digitsOnly;
+        }
+        const n = parseInt(digitsOnly, 10);
+        if (Number.isFinite(n) && n >= 1) {
+          quizQuestionCount = n;
+        }
+      });
+    }
+  }
+  syncQuizOptionsFromSelection();
+
+  $("toggleAllParts").onclick = () => {
+    const boxes = [...document.querySelectorAll('input[name="selectedPart"]')];
+    const allChecked = boxes.every(b => b.checked);
+    boxes.forEach(b => { b.checked = !allChecked; });
+    syncQuizOptionsFromSelection();
+  };
+
+  $("confirmPartSelect").onclick = () => {
+    const chosen = [...document.querySelectorAll('input[name="selectedPart"]:checked')].map(b => b.value);
+    if (!chosen.length) {
+      toast("최소 한 개 이상의 파트를 선택해 주세요.");
+      return;
+    }
+    const lowAccOnly = mode === "quiz" && !!$("weakAccuracyOnly")?.checked;
+    let pool = deck.cards.filter(c => chosen.includes(c.partId));
+    if (lowAccOnly) {
+      pool = pool.filter(isLowAccuracyCard);
+      if (!pool.length) {
+        toast("선택한 파트에 정답률 50% 미만인 단어가 없어요.");
+        return;
+      }
+    }
+    if (!pool.length) {
+      toast("선택한 파트에 카드가 없어요. 카드를 먼저 추가해 주세요.");
+      return;
+    }
+    let askType = mode === "quiz"
+      ? (document.querySelector('input[name="quizAskType"]:checked')?.value || "meaning")
+      : "meaning";
+    if (askType === "reading" && !allCardsHaveReading(pool)) askType = "meaning";
+    quizAskType = askType;
+
+    let chosenCount = null;
+    if (mode === "quiz") {
+      const isCustom = !!$("quizCountCustom")?.checked;
+      quizUseCustomCount = isCustom;
+      if (isCustom) {
+        const rawText = ($("quizCustomCountInput")?.value || "").replace(/[^0-9]/g, "").trim();
+        const rawNum = parseInt(rawText, 10);
+        if (!rawText || !Number.isFinite(rawNum) || rawNum < 1) {
+          toast("출제할 문항 수를 1 이상의 숫자로 입력해 주세요.");
+          $("quizCustomCountInput")?.focus();
+          return;
+        }
+        chosenCount = Math.min(pool.length, rawNum);
+        quizQuestionCount = chosenCount;
+      }
+    }
+    closeModal();
+    if (mode === "quiz") runQuizWithCards(deck, pool, chosen, lowAccOnly, askType, chosenCount);
+    else runLearnWithCards(deck, pool, chosen);
+  };
+}
+
+function addPartModal() {
+  const deck = getDeck();
+  if (!deck) return;
+  modalMode = "addpart";
+  const nextNum = deck.parts.length + 1;
+  openModal(
+    "새 파트 추가",
+    `<div class="field full">
+      <label for="newPartName">파트 이름</label>
+      <input id="newPartName" maxlength="30" placeholder="예: ${nextNum}파트 · 동사">
+    </div>`,
+    `<button type="button" class="btn primary" id="savePartBtn">저장</button>`
+  );
+  bindDrawPadToInput("newPartName", { key: "modal_newPartName", lang: "ko", defaultOpen: false });
+  $("savePartBtn").onclick = async () => {
+    const name = $("newPartName").value.trim() || `${nextNum}파트`;
+    const created = { id: uid(), name };
+    deck.parts.push(created);
+    selectedPartId = created.id;
+    await save();
+    closeModal();
+    openManage(deck.id);
+    toast(`'${name}' 파트를 추가했어요.`);
+  };
+}
+
+function renamePartModal(partId) {
+  const deck = getDeck();
+  const part = deck?.parts?.find(p => p.id === partId);
+  if (!deck || !part) return;
+  modalMode = "renamepart";
+  openModal(
+    "파트 이름 변경",
+    `<div class="field full">
+      <label for="editPartName">파트 이름</label>
+      <input id="editPartName" maxlength="30">
+    </div>`,
+    `<button type="button" class="btn primary" id="saveRenamePartBtn">저장</button>`
+  );
+  $("editPartName").value = part.name;
+  bindDrawPadToInput("editPartName", { key: "modal_editPartName", lang: "ko", defaultOpen: false });
+  $("saveRenamePartBtn").onclick = async () => {
+    const name = $("editPartName").value.trim();
+    if (!name) { toast("파트 이름을 입력해 주세요."); return; }
+    part.name = name;
+    await save();
+    closeModal();
+    openManage(deck.id);
+    toast("파트 이름을 변경했어요.");
+  };
+}
+
+function deckForm(deck = null) {
+  modalMode = deck ? "editdeck" : "newdeck";
+  let pendingCover = isSafeImageSrc(deck?.coverImage) ? deck.coverImage : "";
+  openModal(
+    deck ? "덱 수정" : "새 덱 만들기",
+    `<div class="form-grid">
+      <div class="field full"><label for="deckName">덱 이름</label><input id="deckName" maxlength="50" placeholder="예: 일본어 기초 단어"></div>
+      <div class="field full"><label for="deckLang">인식 언어</label>
+        <select id="deckLang">
+          <option value="en">영어 (English)</option>
+          <option value="ja">일본어 (가나·한자)</option>
+          <option value="zh-Hant">중국어 번체</option>
+          <option value="zh-Hans">중국어 간체</option>
+          <option value="ko">한국어</option>
+        </select>
+      </div>
+      <div class="field full">
+        <label for="deckCoverFile">덱 표지 이미지</label>
+        <div class="cover-picker">
+          <div class="cover-preview" id="deckCoverPreview">미리보기</div>
+          <div class="deck-actions" style="flex:1;flex-wrap:wrap">
+            <input id="deckCoverFile" type="file" accept="image/*" style="display:none">
+            <button type="button" class="btn soft small" id="pickDeckCoverBtn">이미지 선택</button>
+            <button type="button" class="btn white icon-btn-round" id="clearDeckCoverBtn" style="display:none" title="표지 삭제" aria-label="표지 삭제">×</button>
+          </div>
+        </div>
+      </div>
+      <div class="field full"><label for="deckNote">메모 (선택)</label><input id="deckNote" maxlength="80" placeholder="예: 1과 필수 표현"></div>
+    </div>`,
+    `<button type="button" class="btn primary" id="saveDeck">저장</button>`
+  );
+
+  const syncCoverPreview = () => {
+    const preview = $("deckCoverPreview");
+    const clearBtn = $("clearDeckCoverBtn");
+    if (!preview) return;
+    if (isSafeImageSrc(pendingCover)) {
+      preview.innerHTML = `<img src="${esc(pendingCover)}" alt="덱 표지 미리보기" draggable="false">`;
+      if (clearBtn) clearBtn.style.display = "inline-flex";
+    } else {
+      const label = String($("deckName")?.value || "덱").trim().slice(0, 2) || "덱";
+      preview.innerHTML = `<span>${esc(label)}</span>`;
+      if (clearBtn) clearBtn.style.display = "none";
+    }
+  };
+  if (deck) {
+    $("deckName").value = deck.name;
+    $("deckLang").value = deck.lang || "en";
+    $("deckNote").value = deck.note || "";
+  }
+  syncCoverPreview();
+
+  $("deckName").addEventListener("input", () => {
+    if (!isSafeImageSrc(pendingCover)) syncCoverPreview();
+  });
+  $("pickDeckCoverBtn").addEventListener("click", () => $("deckCoverFile").click());
+  $("clearDeckCoverBtn").addEventListener("click", () => {
+    pendingCover = "";
+    $("deckCoverFile").value = "";
+    syncCoverPreview();
+  });
+  $("deckCoverFile").addEventListener("change", async e => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      pendingCover = await readImageFileAsDataUrl(file);
+      syncCoverPreview();
+      toast("표지 이미지를 불러왔어요.");
+    } catch (_) {
+      toast("이미지를 불러오지 못했어요. 다른 이미지를 선택해 주세요.");
+    }
+  });
+
+  const namePad = bindDrawPadToInput("deckName", { key: "modal_deckName", lang: $("deckLang").value || "en", defaultOpen: false });
+  bindDrawPadToInput("deckNote", { key: "modal_deckNote", lang: "ko", defaultOpen: false });
+  $("deckLang").addEventListener("change", () => {
+    if (namePad) namePad.lang = $("deckLang").value || "en";
+  });
+
+  $("saveDeck").onclick = async () => {
+    const name = $("deckName").value.trim();
+    if (!name) { toast("덱 이름을 입력해 주세요."); $("deckName").focus(); return; }
+    const lang = $("deckLang").value || "en";
+    const note = $("deckNote").value.trim();
+    if (deck) {
+      deck.name = name;
+      deck.lang = lang;
+      deck.coverImage = pendingCover;
+      deck.note = note;
+      ensureDeckParts(deck);
+    } else {
+      decks.push(ensureDeckParts({
+        id: uid(),
+        name,
+        lang,
+        coverImage: pendingCover,
+        note,
+        parts: [{ id: uid(), name: "1파트" }],
+        cards: [],
+        createdAt: Date.now()
+      }));
+    }
+    await save();
+    closeModal();
+    renderHome();
+    toast(deck ? "덱을 수정했어요." : "새 덱을 만들었어요.");
+  };
+}
+
+function bindPartDragReorder(deck) {
+  const container = $("manageParts");
+  if (!container) return;
+  let activePartId = null;
+  let activePointerId = null;
+  let startX = 0, startY = 0, latestX = 0, latestY = 0;
+  let rafId = null;
+  let justDraggedAt = 0;
+
+  const getPartEls = () => [...container.querySelectorAll(".part-zone")];
+  const cleanupListeners = () => {
+    window.removeEventListener("pointermove", onMove, true);
+    window.removeEventListener("pointerup", onUp, true);
+    window.removeEventListener("pointercancel", onUp, true);
+    window.removeEventListener("blur", onBlur);
+  };
+  const clearDragStyles = () => {
+    getPartEls().forEach(el => {
+      el.classList.remove("dragging-part", "flip-anim");
+      el.style.transform = "";
+    });
+  };
+  const endPartDrag = async e => {
+    if (!activePartId) return;
+    if (e && e.pointerId !== undefined && activePointerId !== null && e.pointerId !== activePointerId) return;
+    if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
+    cleanupListeners();
+    activePartId = null;
+    activePointerId = null;
+    startX = startY = latestX = latestY = 0;
+    justDraggedAt = Date.now();
+    document.body.classList.remove("is-drawing");
+    clearDragStyles();
+    await save();
+    renderHome();
+  };
+  const onBlur = () => endPartDrag(null);
+
+  const stepPartLayout = () => {
+    rafId = null;
+    if (!activePartId) return;
+    const items = getPartEls();
+    const draggingEl = items.find(el => el.dataset.selectPart === activePartId);
+    if (!draggingEl) return;
+    const otherEls = items.filter(el => el !== draggingEl);
+
+    let insertIdx = otherEls.length;
+    for (let i = 0; i < otherEls.length; i++) {
+      const rect = otherEls[i].getBoundingClientRect();
+      const centerX = rect.left + rect.width * 0.5;
+      const centerY = rect.top + rect.height * 0.5;
+      const sameRow = Math.abs(latestY - centerY) <= Math.max(24, rect.height * 0.65);
+      if (sameRow && latestX < centerX - 6) {
+        insertIdx = i;
+        break;
+      }
+      if (!sameRow && latestY < rect.top - 6) {
+        insertIdx = i;
+        break;
+      }
+    }
+
+    const nextOrderDom = [...otherEls];
+    nextOrderDom.splice(insertIdx, 0, draggingEl);
+    const domChanged = nextOrderDom.some((el, idx) => items[idx] !== el);
+    const liftX = latestX - startX;
+    const liftY = latestY - startY;
+    if (!domChanged) {
+      draggingEl.style.transform = `translate3d(${liftX}px, ${liftY}px, 0) scale(1.02)`;
+      return;
+    }
+
+    const nextIds = nextOrderDom.map(el => el.dataset.selectPart);
+    const partById = new Map(deck.parts.map(p => [p.id, p]));
+    deck.parts = nextIds.map(id => partById.get(id)).filter(Boolean);
+
+    const movingSiblings = items.filter(el => el !== draggingEl);
+    const prevRect = draggingEl.getBoundingClientRect();
+    runFlipAnimation(movingSiblings, () => {
+      for (const el of nextOrderDom) container.appendChild(el);
+    });
+    const nextRect = draggingEl.getBoundingClientRect();
+    startX += (nextRect.left - prevRect.left);
+    startY += (nextRect.top - prevRect.top);
+    draggingEl.style.transform = `translate3d(${latestX - startX}px, ${latestY - startY}px, 0) scale(1.02)`;
+  };
+
+  function onMove(e) {
+    if (!activePartId || (e.pointerId !== undefined && activePointerId !== null && e.pointerId !== activePointerId)) return;
+    e.preventDefault();
+    latestX = e.clientX;
+    latestY = e.clientY;
+    if (rafId === null) rafId = requestAnimationFrame(stepPartLayout);
+  }
+  function onUp(e) {
+    if (!activePartId || (e && e.pointerId !== undefined && activePointerId !== null && e.pointerId !== activePointerId)) return;
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    endPartDrag(e);
+  }
+
+  container.addEventListener("click", e => {
+    if (Date.now() - justDraggedAt < 220) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
+
+  container.querySelectorAll("[data-part-grip]").forEach(handle => {
+    handle.addEventListener("pointerdown", e => {
+      if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+      e.preventDefault();
+      e.stopPropagation();
+      const pId = handle.dataset.partGrip;
+      const zoneEl = container.querySelector(`.part-zone[data-select-part="${pId}"]`);
+      if (!pId || !zoneEl) return;
+      cleanupListeners();
+      activePartId = pId;
+      activePointerId = e.pointerId;
+      startX = latestX = e.clientX;
+      startY = latestY = e.clientY;
+      document.body.classList.add("is-drawing");
+      clearDragStyles();
+      zoneEl.classList.add("dragging-part");
+      zoneEl.style.transform = "translate3d(0, 0, 0) scale(1.02)";
+      window.addEventListener("pointermove", onMove, { passive: false, capture: true });
+      window.addEventListener("pointerup", onUp, { passive: false, capture: true });
+      window.addEventListener("pointercancel", onUp, { passive: false, capture: true });
+      window.addEventListener("blur", onBlur);
+    }, { passive: false });
+  });
+}
+
+function renderPartsSection(d) {
+  const partEditBtn = $("togglePartEditBtn");
+  if (partEditBtn) {
+    partEditBtn.textContent = partEditMode ? "완료" : "수정";
+    partEditBtn.className = partEditMode ? "btn primary small" : "btn soft small";
+  }
+  $("manageParts").innerHTML = d.parts.map(p => {
+    const partCards = d.cards.filter(c => c.partId === p.id);
+    const cnt = partCards.length;
+    const weakCnt = partCards.filter(isLowAccuracyCard).length;
+    const isSelected = p.id === selectedPartId;
+    const delBtn = d.parts.length > 1
+      ? `<button type="button" class="part-x-btn" data-part-delete="${esc(p.id)}" title="파트 삭제" aria-label="파트 삭제">×</button>`
+      : "";
+    return `<div class="part-zone ${isSelected ? "selected" : ""} ${partEditMode ? "part-editing" : ""}" draggable="false" data-select-part="${esc(p.id)}">
+      <div class="part-zone-top">
+        <span class="part-zone-name">${esc(p.name)}</span>
+        <span class="part-chip">${isSelected ? "선택됨" : `${cnt}개`}</span>
+      </div>
+      <div class="part-zone-meta">${cnt}개 카드 · 정답률 50% 미만 ${weakCnt}개</div>
+      <div class="part-zone-edit-controls">
+        <span class="part-grip-handle" data-part-grip="${esc(p.id)}" title="좌우로 끌어 순서 변경" aria-label="순서 변경">≡</span>
+        ${delBtn}
+      </div>
+    </div>`;
+  }).join("");
+  if (partEditMode && d.parts.length > 1) {
+    bindPartDragReorder(d);
+  }
+}
+
+function renderManageCardsList(deck) {
+  const toggleBtn = $("toggleSlotEditBtn");
+  if (toggleBtn) {
+    toggleBtn.textContent = slotEditMode ? "완료" : "수정";
+    toggleBtn.className = slotEditMode ? "btn primary small" : "btn soft small";
+  }
+  const activePartId = selectedPartId || deck.parts[0]?.id;
+  const list = deck.cards.filter(c => c.partId === activePartId);
+  $("manageCardListTitle").textContent = `${getPartName(deck, activePartId)} 카드 목록`;
+  $("manageCount").textContent = list.length + "개";
+  $("manageCards").innerHTML = list.length
+    ? list.map(c => {
+        const acc = getCardAccuracy(c);
+        const accBadge = acc === null
+          ? `<span class="part-chip">미응시</span>`
+          : `<span class="acc-chip ${acc >= 50 ? "good" : ""}">정답률 ${acc}% (${c.correctCount}/${c.attempts})</span>`;
+        const readingPart = hasReading(c) ? ` [${esc(c.reading)}]` : "";
+        const editControls = slotEditMode
+          ? `<div class="deck-actions">
+              <span class="slot-drag-handle" data-slot-handle="1" data-id="${esc(c.id)}" title="드래그해 순서 변경" aria-label="순서 변경">≡</span>
+              <button type="button" class="slot-x-btn" data-action="deletecard" data-id="${esc(c.id)}" title="삭제" aria-label="삭제">×</button>
+            </div>`
+          : "";
+        return `<div class="item-row ${slotEditMode ? "editing-mode" : ""}" draggable="false" data-card-row-id="${esc(c.id)}">
+          <div class="words" data-slot-tap-edit="${esc(c.id)}">
+            ${accBadge}
+            <b style="margin-left:6px">${esc(c.front)}</b><span style="color:var(--muted);font-size:13px">${readingPart}</span>
+            <small>${esc(formatAllAnswersText(c))}</small>
+          </div>
+          ${editControls}
+        </div>`;
+      }).join("")
+    : '<div class="empty"><b>이 파트에 아직 카드가 없어요.</b>우측 상단의 <b>+</b> 버튼을 눌러 카드를 추가해 보세요.</div>';
+  if (slotEditMode && list.length > 1) {
+    bindSlotRowDragReorder(deck);
+  }
+}
+
+function bindSlotRowDragReorder(deck) {
+  const container = $("manageCards");
+  if (!container) return;
+  let activeDragId = null;
+  let activePointerId = null;
+  let startClientY = 0;
+  let latestClientY = 0;
+  let rafId = null;
+  let justDraggedAt = 0;
+
+  const getRows = () => [...container.querySelectorAll(".item-row")];
+  const cleanupWindowListeners = () => {
+    window.removeEventListener("pointermove", onWindowPointerMove, true);
+    window.removeEventListener("pointerup", onWindowPointerUp, true);
+    window.removeEventListener("pointercancel", onWindowPointerUp, true);
+    window.removeEventListener("blur", onWindowBlur);
+  };
+  const clearDragState = () => {
+    getRows().forEach(r => {
+      r.classList.remove("dragging-card");
+      r.classList.remove("flip-anim");
+      r.style.transform = "";
+    });
+  };
+  const endCardDrag = async e => {
+    if (!activeDragId) return;
+    if (e && e.pointerId !== undefined && activePointerId !== null && e.pointerId !== activePointerId) return;
+    if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
+    cleanupWindowListeners();
+    activeDragId = null;
+    activePointerId = null;
+    startClientY = 0;
+    latestClientY = 0;
+    justDraggedAt = Date.now();
+    document.body.classList.remove("is-drawing");
+    clearDragState();
+    await save();
+    renderHome();
+  };
+  const onWindowBlur = () => endCardDrag(null);
+
+  const stepDragLayout = () => {
+    rafId = null;
+    if (!activeDragId) return;
+    const rows = getRows();
+    const draggingRow = rows.find(r => r.dataset.cardRowId === activeDragId);
+    if (!draggingRow) return;
+    const otherRows = rows.filter(r => r !== draggingRow);
+    let insertBeforeOtherIdx = otherRows.length;
+    for (let i = 0; i < otherRows.length; i++) {
+      const rect = otherRows[i].getBoundingClientRect();
+      const midY = rect.top + rect.height * 0.5;
+      if (latestClientY < midY) {
+        insertBeforeOtherIdx = i;
+        break;
+      }
+    }
+    const nextOrderDom = [...otherRows];
+    nextOrderDom.splice(insertBeforeOtherIdx, 0, draggingRow);
+    const domChanged = nextOrderDom.some((el, idx) => rows[idx] !== el);
+    const liftY = latestClientY - startClientY;
+    if (!domChanged) {
+      draggingRow.style.transform = `translate3d(0, ${liftY}px, 0) scale(1.015)`;
+      return;
+    }
+    const nextCardIds = nextOrderDom.map(el => el.dataset.cardRowId);
+    const visibleSet = new Set(nextCardIds);
+    const visiblePositions = deck.cards
+      .map((c, idx) => (visibleSet.has(c.id) ? idx : -1))
+      .filter(idx => idx >= 0);
+    const cardById = new Map(deck.cards.map(c => [c.id, c]));
+    visiblePositions.forEach((pos, idx) => {
+      const cardObj = cardById.get(nextCardIds[idx]);
+      if (cardObj) deck.cards[pos] = cardObj;
+    });
+    const movingSiblings = rows.filter(r => r !== draggingRow);
+    const prevRect = draggingRow.getBoundingClientRect();
+    runFlipAnimation(movingSiblings, () => {
+      for (const el of nextOrderDom) container.appendChild(el);
+    });
+    const nextRect = draggingRow.getBoundingClientRect();
+    startClientY += (nextRect.top - prevRect.top);
+    draggingRow.style.transform = `translate3d(0, ${latestClientY - startClientY}px, 0) scale(1.015)`;
+  };
+
+  function onWindowPointerMove(e) {
+    if (!activeDragId || (e.pointerId !== undefined && activePointerId !== null && e.pointerId !== activePointerId)) return;
+    e.preventDefault();
+    latestClientY = e.clientY;
+    if (rafId === null) rafId = requestAnimationFrame(stepDragLayout);
+  }
+  function onWindowPointerUp(e) {
+    if (!activeDragId || (e && e.pointerId !== undefined && activePointerId !== null && e.pointerId !== activePointerId)) return;
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    endCardDrag(e);
+  }
+
+  container.addEventListener("click", e => {
+    if (Date.now() - justDraggedAt < 220) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
+
+  container.querySelectorAll("[data-slot-handle]").forEach(handle => {
+    handle.addEventListener("pointerdown", e => {
+      if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+      e.preventDefault();
+      e.stopPropagation();
+      const cardId = handle.dataset.id;
+      const rowEl = container.querySelector(`.item-row[data-card-row-id="${cardId}"]`);
+      if (!cardId || !rowEl) return;
+      cleanupWindowListeners();
+      activeDragId = cardId;
+      activePointerId = e.pointerId;
+      startClientY = latestClientY = e.clientY;
+      document.body.classList.add("is-drawing");
+      clearDragState();
+      rowEl.classList.add("dragging-card");
+      rowEl.style.transform = "translate3d(0, 0, 0) scale(1.015)";
+      window.addEventListener("pointermove", onWindowPointerMove, { passive: false, capture: true });
+      window.addEventListener("pointerup", onWindowPointerUp, { passive: false, capture: true });
+      window.addEventListener("pointercancel", onWindowPointerUp, { passive: false, capture: true });
+      window.addEventListener("blur", onWindowBlur);
+    }, { passive: false });
+  });
+}
+
+function openManage(id) {
+  activeDeckId = id;
+  const d = getDeck();
+  if (!d) return;
+  if (!selectedPartId || !d.parts.some(p => p.id === selectedPartId)) {
+    selectedPartId = d.parts[0].id;
+  }
+  $("manageTitle").textContent = d.name;
+  renderPartsSection(d);
+  renderManageCardsList(d);
+  showView("manage");
+}
+
+$("togglePartEditBtn").addEventListener("click", () => {
+  const d = getDeck();
+  if (!d) return;
+  partEditMode = !partEditMode;
+  renderPartsSection(d);
+});
+
+$("toggleSlotEditBtn").addEventListener("click", () => {
+  const d = getDeck();
+  if (!d) return;
+  slotEditMode = !slotEditMode;
+  renderManageCardsList(d);
+});
+
+$("manageParts").addEventListener("click", async e => {
+  const deck = getDeck();
+  if (!deck) return;
+
+  const delBtn = e.target.closest("[data-part-delete]");
+  if (delBtn) {
+    e.stopPropagation();
+    const partId = delBtn.dataset.partDelete;
+    if (deck.parts.length <= 1) { toast("최소 1개 파트는 남겨두어야 해요."); return; }
+    const targetPart = deck.parts.find(p => p.id === partId);
+    if (!confirm(`'${targetPart?.name || "파트"}'를 삭제할까요? 안의 카드는 첫 파트로 옮겨집니다.`)) return;
+    deck.parts = deck.parts.filter(p => p.id !== partId);
+    const fallbackId = deck.parts[0].id;
+    deck.cards.forEach(c => { if (c.partId === partId) c.partId = fallbackId; });
+    if (selectedPartId === partId) selectedPartId = fallbackId;
+    await save();
+    openManage(deck.id);
+    renderHome();
+    toast("파트를 삭제했어요.");
+    return;
+  }
+
+  const zone = e.target.closest("[data-select-part]");
+  if (!zone) return;
+  const tappedPartId = zone.dataset.selectPart;
+  selectedPartId = tappedPartId;
+  if (partEditMode) {
+    renamePartModal(tappedPartId);
+    return;
+  }
+  renderPartsSection(deck);
+  renderManageCardsList(deck);
+});
+
+function cardForm(card = null) {
+  editingCardId = card?.id || null;
+  modalMode = "card";
+  const deck = getDeck();
+  if (!deck) return;
+  const isJa = isJapaneseDeck(deck);
+  const targetPartId = card?.partId || selectedPartId || deck.parts[0].id;
+  const targetPartName = getPartName(deck, targetPartId);
+  let slotOrder = normalizeSlotOrder(card?.slotOrder);
+  let slotReorderActive = false;
+
+  const SLOT_META = {
+    front: { label: "단어", placeholder: "단어 입력 또는 아래에 그려주세요" },
+    reading: { label: "발음", placeholder: "발음 입력 또는 아래에 그려주세요" },
+    answer: { label: "뜻", placeholder: "뜻 입력 (쉼표로 여러 뜻 가능)" }
+  };
+  const state = {
+    front: card?.front || "",
+    reading: String(card?.reading || "").trim(),
+    answer: card ? getUniqueAnswers(card).join(", ") : "",
+    activeSlot: slotOrder[0] || "front"
+  };
+
+  const canShowReadingField = () => hasKanji(state.front) || !!state.reading.trim();
+  const getVisibleSlots = () => {
+    const showReading = canShowReadingField();
+    return slotOrder.filter(k => k !== "reading" || showReading);
+  };
+
+  const actionButtonsHtml = card
+    ? `<button type="button" class="btn primary" id="saveCard">저장</button>`
+    : `<button type="button" class="btn soft" id="addMoreCardBtn">+ 카드 추가하기</button>
+       <button type="button" class="btn primary" id="saveCard">저장</button>`;
+
+  openModal(
+    card ? "카드 수정" : `${targetPartName} · 카드 추가`,
+    `<div class="form-grid">
+      <div class="field full">
+        <div class="white-preview-card" id="whiteCardPreview">
+          <div class="preview-word-main placeholder" id="previewWord">단어</div>
+          <div class="preview-reading-sub" id="previewReading" style="display:none"></div>
+          <div class="preview-meaning-sub placeholder" id="previewMeaning">뜻</div>
+        </div>
+        <div class="slot-select-bar" id="slotSelectBar"></div>
+        <div class="input-row" style="margin-top:8px">
+          <input id="activeSlotInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="단어 입력 또는 아래에 그려주세요">
+          <button type="button" class="btn danger tiny-erase" id="slotEraseBtn" aria-label="한 글자 지우기">⌫</button>
+        </div>
+      </div>
+      <div class="field full">
+        <div class="draw-box" id="cardHwBox" style="margin-top:0">
+          <div class="draw-box-top">
+            <div class="deck-actions">
+              <button type="button" class="btn white small" id="cardHwUndo">획 되돌리기</button>
+              <button type="button" class="btn white icon-btn-round" id="cardHwClear" title="지우기" aria-label="지우기">×</button>
+            </div>
+          </div>
+          <canvas class="hw-canvas" id="cardHwCanvas" width="560" height="176"></canvas>
+          <div class="hw-candidates" id="cardHwCandidates"></div>
+        </div>
+      </div>
+    </div>`,
+    actionButtonsHtml,
+    card ? `<button type="button" class="btn soft small" id="toggleSlotReorderBtn">순서 변경</button>` : ""
+  );
+
+  const advanceToNextSlot = () => {
+    const visible = getVisibleSlots();
+    const idx = visible.indexOf(state.activeSlot);
+    if (idx >= 0 && idx < visible.length - 1) {
+      state.activeSlot = visible[idx + 1];
+      syncActiveControl();
+    }
+  };
+
+  const cardPad = setupDrawPad("modal_cardHw", {
+    canvasId: "cardHwCanvas",
+    targetId: "activeSlotInput",
+    candidatesId: "cardHwCandidates",
+    undoId: "cardHwUndo",
+    clearId: "cardHwClear",
+    lang: deck.lang || "en",
+    multiInsert: false,
+    onCandidateApplied: () => {
+      advanceToNextSlot();
+    }
+  });
+
+  const syncPreviewText = () => {
+    const visible = getVisibleSlots();
+    if (!visible.includes(state.activeSlot)) {
+      state.activeSlot = visible[0] || "front";
+    }
+    const wEl = $("previewWord");
+    if (wEl) {
+      const hasWord = !!state.front.trim();
+      wEl.textContent = hasWord ? state.front.trim() : "단어";
+      wEl.classList.toggle("placeholder", !hasWord);
+    }
+    const rEl = $("previewReading");
+    if (rEl) {
+      const showR = visible.includes("reading") && !!state.reading.trim();
+      rEl.style.display = showR ? "block" : "none";
+      rEl.textContent = showR ? state.reading.trim() : "";
+    }
+    const mEl = $("previewMeaning");
+    if (mEl) {
+      const hasMeaning = !!state.answer.trim();
+      mEl.textContent = hasMeaning ? state.answer.trim() : "뜻";
+      mEl.classList.toggle("placeholder", !hasMeaning);
+    }
+  };
+
+  const bindSlotDragHandlers = () => {
+    const bar = $("slotSelectBar");
+    if (!bar || !slotReorderActive) return;
+    let draggingKey = null;
+    let draggingPointerId = null;
+    let startX = 0, startY = 0, latestX = 0, latestY = 0;
+    let slotRafId = null;
+
+    const getSlotItems = () => [...bar.querySelectorAll(".slot-item-wrap")];
+    const cleanupSlotListeners = () => {
+      window.removeEventListener("pointermove", onSlotPointerMove, true);
+      window.removeEventListener("pointerup", onSlotPointerUp, true);
+      window.removeEventListener("pointercancel", onSlotPointerUp, true);
+      window.removeEventListener("blur", onSlotBlur);
+    };
+    const clearSlotHighlights = () => {
+      getSlotItems().forEach(el => {
+        el.classList.remove("dragging-slot", "flip-anim");
+        el.style.transform = "";
+      });
+    };
+    const endSlotDrag = e => {
+      if (!draggingKey) return;
+      if (e && e.pointerId !== undefined && draggingPointerId !== null && e.pointerId !== draggingPointerId) return;
+      if (slotRafId !== null) { cancelAnimationFrame(slotRafId); slotRafId = null; }
+      cleanupSlotListeners();
+      draggingKey = null;
+      draggingPointerId = null;
+      startX = startY = latestX = latestY = 0;
+      document.body.classList.remove("is-drawing");
+      clearSlotHighlights();
+    };
+    const onSlotBlur = () => endSlotDrag(null);
+
+    const stepSlotLayout = () => {
+      slotRafId = null;
+      if (!draggingKey) return;
+      const items = getSlotItems();
+      const draggingWrap = items.find(el => el.dataset.slotKey === draggingKey);
+      if (!draggingWrap) return;
+      const dx = latestX - startX;
+      const dy = latestY - startY;
+      const otherItems = items.filter(el => el !== draggingWrap);
+      let insertBeforeOtherIdx = otherItems.length;
+      for (let i = 0; i < otherItems.length; i++) {
+        const rect = otherItems[i].getBoundingClientRect();
+        const centerX = rect.left + rect.width * 0.5;
+        const centerY = rect.top + rect.height * 0.5;
+        const sameRow = Math.abs(latestY - centerY) <= Math.max(22, rect.height * 0.75);
+        if (sameRow && latestX < centerX - 6) {
+          insertBeforeOtherIdx = i;
+          break;
+        }
+        if (!sameRow && latestY < rect.top - 6) {
+          insertBeforeOtherIdx = i;
+          break;
+        }
+      }
+      const nextDomOrder = [...otherItems];
+      nextDomOrder.splice(insertBeforeOtherIdx, 0, draggingWrap);
+      const changed = nextDomOrder.some((el, idx) => items[idx] !== el);
+      if (!changed) {
+        draggingWrap.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(1.02)`;
+        return;
+      }
+      const nextVisibleKeys = nextDomOrder.map(el => el.dataset.slotKey);
+      const visibleSet = new Set(nextVisibleKeys);
+      const visiblePositions = slotOrder
+        .map((k, idx) => (visibleSet.has(k) ? idx : -1))
+        .filter(idx => idx >= 0);
+      visiblePositions.forEach((pos, idx) => {
+        slotOrder[pos] = nextVisibleKeys[idx];
+      });
+      const movingSiblings = items.filter(el => el !== draggingWrap);
+      const prevDraggingRect = draggingWrap.getBoundingClientRect();
+      runFlipAnimation(movingSiblings, () => {
+        for (const el of nextDomOrder) bar.appendChild(el);
+      });
+      const nextDraggingRect = draggingWrap.getBoundingClientRect();
+      startX += (nextDraggingRect.left - prevDraggingRect.left);
+      startY += (nextDraggingRect.top - prevDraggingRect.top);
+      draggingWrap.style.transform = `translate3d(${latestX - startX}px, ${latestY - startY}px, 0) scale(1.02)`;
+    };
+
+    function onSlotPointerMove(e) {
+      if (!draggingKey || (e.pointerId !== undefined && draggingPointerId !== null && e.pointerId !== draggingPointerId)) return;
+      e.preventDefault();
+      latestX = e.clientX;
+      latestY = e.clientY;
+      if (slotRafId === null) slotRafId = requestAnimationFrame(stepSlotLayout);
+    }
+    function onSlotPointerUp(e) {
+      if (!draggingKey || (e && e.pointerId !== undefined && draggingPointerId !== null && e.pointerId !== draggingPointerId)) return;
+      if (e) { e.preventDefault(); e.stopPropagation(); }
+      endSlotDrag(e);
+    }
+
+    bar.querySelectorAll(".slot-grip").forEach(grip => {
+      grip.addEventListener("pointerdown", e => {
+        if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+        e.preventDefault();
+        e.stopPropagation();
+        const key = grip.dataset.slotGrip;
+        if (!key) return;
+        cleanupSlotListeners();
+        draggingKey = key;
+        draggingPointerId = e.pointerId;
+        startX = latestX = e.clientX;
+        startY = latestY = e.clientY;
+        document.body.classList.add("is-drawing");
+        clearSlotHighlights();
+        const wrap = bar.querySelector(`.slot-item-wrap[data-slot-key="${key}"]`);
+        if (wrap) {
+          wrap.classList.add("dragging-slot");
+          wrap.style.transform = "translate3d(0, 0, 0) scale(1.02)";
+        }
+        window.addEventListener("pointermove", onSlotPointerMove, { passive: false, capture: true });
+        window.addEventListener("pointerup", onSlotPointerUp, { passive: false, capture: true });
+        window.addEventListener("pointercancel", onSlotPointerUp, { passive: false, capture: true });
+        window.addEventListener("blur", onSlotBlur);
+      }, { passive: false });
+    });
+  };
+
+  const renderSlotBar = () => {
+    const bar = $("slotSelectBar");
+    if (!bar) return;
+    const visible = getVisibleSlots();
+    bar.innerHTML = visible.map(key => {
+      const meta = SLOT_META[key] || { label: key };
+      const isActive = state.activeSlot === key;
+      return `<div class="slot-item-wrap ${slotReorderActive ? "reordering" : ""}" data-slot-key="${esc(key)}">
+        <span class="slot-grip" data-slot-grip="${esc(key)}" title="잡고 드래그해 순서 변경" aria-label="${esc(meta.label)} 순서 변경">≡</span>
+        <button type="button" class="slot-btn ${isActive ? "active" : ""}" data-slot-btn="${esc(key)}">${esc(meta.label)}</button>
+      </div>`;
+    }).join("");
+    bar.querySelectorAll("[data-slot-btn]").forEach(btn => {
+      btn.addEventListener("click", () => selectSlot(btn.dataset.slotBtn));
+    });
+    bindSlotDragHandlers();
+  };
+
+  const syncActiveControl = () => {
+    syncPreviewText();
+    renderSlotBar();
+    const inputEl = $("activeSlotInput");
+    if (inputEl) {
+      inputEl.value = state[state.activeSlot] || "";
+      const meta = SLOT_META[state.activeSlot] || SLOT_META.front;
+      inputEl.placeholder = meta.placeholder;
+      if (cardPad) {
+        if (state.activeSlot === "reading") cardPad.setTarget(inputEl, deck.lang || "ja", false, advanceToNextSlot, "kana");
+        else if (state.activeSlot === "answer") cardPad.setTarget(inputEl, "ko", true, null, null);
+        else cardPad.setTarget(inputEl, deck.lang || "en", false, advanceToNextSlot, null);
+      }
+    }
+  };
+
+  const selectSlot = slotKey => {
+    if (!getVisibleSlots().includes(slotKey)) return;
+    state.activeSlot = slotKey;
+    syncActiveControl();
+  };
+
+  const toggleBtn = $("toggleSlotReorderBtn");
+  if (toggleBtn) {
+    toggleBtn.addEventListener("click", () => {
+      slotReorderActive = !slotReorderActive;
+      toggleBtn.textContent = slotReorderActive ? "순서 완료" : "순서 변경";
+      toggleBtn.className = slotReorderActive ? "btn primary small" : "btn soft small";
+      renderSlotBar();
+    });
+  }
+
+  $("activeSlotInput").addEventListener("input", e => {
+    const prevShowReading = canShowReadingField();
+    state[state.activeSlot] = e.target.value;
+    syncPreviewText();
+    if (canShowReadingField() !== prevShowReading) {
+      renderSlotBar();
+    }
+  });
+
+  $("activeSlotInput").addEventListener("keydown", e => {
+    if (e.key === "Enter" && !e.isComposing && !e.nativeEvent?.isComposing) {
+      e.preventDefault();
+      const visible = getVisibleSlots();
+      const idx = visible.indexOf(state.activeSlot);
+      if (idx >= 0 && idx < visible.length - 1 && String(state[state.activeSlot] || "").trim()) {
+        advanceToNextSlot();
+        $("activeSlotInput")?.focus();
+      } else if (state.activeSlot === "answer" && state.answer.trim()) {
+        $("saveCard")?.click();
+      }
+    }
+  });
+
+  $("slotEraseBtn").addEventListener("click", () => {
+    eraseLastChar($("activeSlotInput"));
+  });
+
+  const persistCard = async keepModalOpen => {
+    const front = state.front.trim();
+    const answerPieces = splitMultiAnswers(state.answer);
+    const needsReading = isJa && hasKanji(front);
+    const reading = state.reading.trim();
+    if (!front || !answerPieces.length) {
+      toast("단어와 뜻을 모두 입력해 주세요.");
+      return false;
+    }
+    if (needsReading && !reading) {
+      toast("한자가 포함된 일본어 카드의 가나 발음을 입력해 주세요.");
+      selectSlot("reading");
+      $("activeSlotInput")?.focus();
+      return false;
+    }
+    const answer = answerPieces[0];
+    const accepted = [...new Set(answerPieces.slice(1))].filter(x => normalize(x) !== normalize(answer));
+    const targetIdx = card ? deck.cards.findIndex(x => x.id === card.id) : -1;
+    if (targetIdx >= 0) {
+      deck.cards[targetIdx] = {
+        ...deck.cards[targetIdx],
+        front,
+        reading,
+        slotOrder: normalizeSlotOrder(slotOrder),
+        answer,
+        accepted
+      };
+    } else {
+      deck.cards.push({
+        id: uid(),
+        partId: targetPartId,
+        front,
+        reading,
+        slotOrder: normalizeSlotOrder(slotOrder),
+        answer,
+        accepted,
+        known: false,
+        attempts: 0,
+        correctCount: 0
+      });
+    }
+    await save();
+    renderHome();
+    if (keepModalOpen) {
+      state.front = "";
+      state.reading = "";
+      state.answer = "";
+      state.activeSlot = slotOrder[0] || "front";
+      if (cardPad) cardPad.resetCompletely();
+      syncActiveControl();
+      renderPartsSection(deck);
+      renderManageCardsList(deck);
+      $("activeSlotInput")?.focus();
+      toast(`${targetPartName}에 카드를 추가했어요. 계속 입력해 보세요!`);
+      return true;
+    }
+    closeModal();
+    openManage(activeDeckId);
+    toast(targetIdx >= 0 ? "카드를 수정했어요." : `${targetPartName}에 카드를 저장했어요.`);
+    return true;
+  };
+
+  syncActiveControl();
+  $("saveCard").onclick = () => persistCard(false);
+  const addMoreBtn = $("addMoreCardBtn");
+  if (addMoreBtn) {
+    addMoreBtn.onclick = () => persistCard(true);
+  }
+}
+
+function resetFlashcardSwipeVisual() {
+  const shadowEl = $("peachCardShadow");
+  const glowEl = $("screenEdgeGlow");
+  if (shadowEl) {
+    shadowEl.classList.remove("is-dragging");
+    shadowEl.style.transform = "";
+  }
+  if (glowEl) {
+    glowEl.style.setProperty("--edge-red", "0");
+    glowEl.style.setProperty("--edge-green", "0");
+  }
+}
+
+function runLearnWithCards(deck, cards, partIds) {
+  studyCards = [...cards];
+  studyIndex = 0;
+  studyRevealStep = 0;
+  unknownSessionCards = [];
+  studySelectedPartIds = partIds || deck.parts.map(p => p.id);
+  if (practicePad) practicePad.clear();
+  resetFlashcardSwipeVisual();
+  $("learnControls").style.display = "flex";
+  $("learnDoneControls").style.display = "none";
+  $("studyDeckName").textContent = deck.name;
+  $("studyModeLabel").textContent = "CARD LEARNING";
+  showView("study");
+  renderLearn();
+}
+function startLearn(id = activeDeckId) {
+  activeDeckId = id;
+  const d = getDeck();
+  if (!d || !d.cards.length) { toast("먼저 카드를 추가해 주세요."); return; }
+  if (d.parts.length > 1) openPartSelector(d, "learn");
+  else runLearnWithCards(d, d.cards, d.parts.map(p => p.id));
+}
+function renderLearn() {
+  const c = studyCards[studyIndex];
+  if (!c) return;
+  const cardHasReading = hasReading(c);
+  if (!cardHasReading && studyRevealStep > 1) studyRevealStep = 1;
+  resetFlashcardSwipeVisual();
+  $("flashFront").textContent = c.front;
+  $("flashTag").style.display = "none";
+  const allAnswersText = formatAllAnswersText(c);
+  if (cardHasReading) {
+    const showReading = studyRevealStep >= 1;
+    const showMeaning = studyRevealStep >= 2;
+    $("flashReading").textContent = c.reading;
+    $("flashReading").style.display = showReading ? "block" : "none";
+    $("flashBack").textContent = allAnswersText;
+    $("flashBack").style.display = showMeaning ? "block" : "none";
+  } else {
+    $("flashReading").style.display = "none";
+    const showMeaning = studyRevealStep >= 1;
+    $("flashBack").textContent = allAnswersText;
+    $("flashBack").style.display = showMeaning ? "block" : "none";
+  }
+  $("studyProgress").style.width = ((studyIndex + 1) / studyCards.length * 100) + "%";
+  $("studyCounter").textContent = `${studyIndex + 1}/${studyCards.length}`;
+}
+function stepStudyReveal() {
+  const c = studyCards[studyIndex];
+  const cardHasReading = hasReading(c);
+  if (cardHasReading) {
+    studyRevealStep = (studyRevealStep + 1) % 3;
+  } else {
+    studyRevealStep = studyRevealStep >= 1 ? 0 : 1;
+  }
+  if ($("learnControls").style.display !== "none") renderLearn();
+}
+function advanceStudyCard() {
+  if (studyIndex < studyCards.length - 1) {
+    studyIndex++;
+    studyRevealStep = 0;
+    renderLearn();
+    return;
+  }
+  if (unknownSessionCards.length > 0) {
+    studyCards = shuffleArray(unknownSessionCards);
+    unknownSessionCards = [];
+    studyIndex = 0;
+    studyRevealStep = 0;
+    toast("모른 단어를 섞어서 다시 시작해요!");
+    renderLearn();
+    return;
+  }
+  showLearnCompleted();
+}
+async function markSwipeResult(isKnown) {
+  const c = studyCards[studyIndex];
+  if (!c) return;
+  const deck = getDeck();
+  const original = deck?.cards?.find(x => x.id === c.id);
+  if (original) {
+    original.known = isKnown;
+    await save();
+    renderHome();
+  }
+  if (!isKnown && !unknownSessionCards.some(x => x.id === c.id)) {
+    unknownSessionCards.push(c);
+  }
+  advanceStudyCard();
+}
+function showLearnCompleted() {
+  resetFlashcardSwipeVisual();
+  $("learnControls").style.display = "none";
+  $("learnDoneControls").style.display = "flex";
+  $("flashTag").style.display = "none";
+  $("flashFront").textContent = "학습 완료!";
+  $("flashReading").style.display = "none";
+  $("flashBack").style.display = "block";
+  $("flashBack").textContent = "모른 단어가 남지 않아 학습이 끝났어요!";
+  $("studyProgress").style.width = "100%";
+  $("studyCounter").textContent = `${studyCards.length}/${studyCards.length}`;
+}
+$("learnRetryBtn").onclick = () => {
+  const d = getDeck();
+  if (!d) return;
+  const pool = d.cards.filter(c => studySelectedPartIds.includes(c.partId));
+  runLearnWithCards(d, pool.length ? pool : d.cards, studySelectedPartIds);
+};
+$("learnDoneDeckBtn").onclick = () => { openManage(activeDeckId); };
+
+(function initCardSwipe() {
+  const cardEl = $("flashcard");
+  const shadowEl = $("peachCardShadow");
+  const glowEl = $("screenEdgeGlow");
+  cardEl.addEventListener("pointerdown", e => {
+    if ($("learnControls").style.display === "none") return;
+    if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+    if (cardSwipePointerId !== null) return;
+    e.preventDefault();
+    try { cardEl.setPointerCapture(e.pointerId); } catch (_) {}
+    cardSwipePointerId = e.pointerId;
+    cardSwiping = true;
+    cardSwipeMoved = false;
+    cardSwipeStartX = e.clientX;
+    cardSwipeDeltaX = 0;
+    if (shadowEl) shadowEl.classList.add("is-dragging");
+  }, { passive: false });
+
+  cardEl.addEventListener("pointermove", e => {
+    if (!cardSwiping || e.pointerId !== cardSwipePointerId) return;
+    cardSwipeDeltaX = e.clientX - cardSwipeStartX;
+    if (Math.abs(cardSwipeDeltaX) > 6) cardSwipeMoved = true;
+    e.preventDefault();
+    const clamped = Math.max(-150, Math.min(150, cardSwipeDeltaX));
+    if (shadowEl) shadowEl.style.transform = `translateX(${clamped}px) rotate(${clamped * 0.035}deg)`;
+    const redStrength = clamped < 0 ? Math.min(1, Math.abs(clamped) / 70) : 0;
+    const greenStrength = clamped > 0 ? Math.min(1, clamped / 70) : 0;
+    if (glowEl) {
+      glowEl.style.setProperty("--edge-red", redStrength.toFixed(3));
+      glowEl.style.setProperty("--edge-green", greenStrength.toFixed(3));
+    }
+  }, { passive: false });
+
+  const finishSwipe = e => {
+    if (!cardSwiping || (e && e.pointerId !== undefined && cardSwipePointerId !== null && e.pointerId !== cardSwipePointerId)) return;
+    if (cardSwipePointerId !== null) {
+      try { cardEl.releasePointerCapture(cardSwipePointerId); } catch (_) {}
+    }
+    cardSwiping = false;
+    cardSwipePointerId = null;
+    if (shadowEl) shadowEl.classList.remove("is-dragging");
+    const dx = cardSwipeDeltaX;
+    cardSwipeDeltaX = 0;
+    if (dx <= -45) {
+      markSwipeResult(false);
+      return;
+    }
+    if (dx >= 45) {
+      markSwipeResult(true);
+      return;
+    }
+    resetFlashcardSwipeVisual();
+    if (!cardSwipeMoved) {
+      stepStudyReveal();
+    }
+  };
+  cardEl.addEventListener("pointerup", finishSwipe);
+  cardEl.addEventListener("pointercancel", e => {
+    if (e && e.pointerId !== undefined && cardSwipePointerId !== null && e.pointerId !== cardSwipePointerId) return;
+    if (cardSwipePointerId !== null) {
+      try { cardEl.releasePointerCapture(cardSwipePointerId); } catch (_) {}
+    }
+    cardSwiping = false;
+    cardSwipePointerId = null;
+    cardSwipeDeltaX = 0;
+    resetFlashcardSwipeVisual();
+  });
+})();
+
+function getQuizExpectedList(card) {
+  if (quizAskType === "word") {
+    return [card.front, ...(card.accepted || [])].flatMap(splitMultiAnswers).map(normalize).filter(Boolean);
+  }
+  if (quizAskType === "reading") {
+    return [card.reading].flatMap(splitMultiAnswers).map(normalize).filter(Boolean);
+  }
+  return getUniqueAnswers(card).flatMap(expandHadaVerbVariants).filter(Boolean);
+}
+function getQuizDisplayAnswer(card) {
+  if (quizAskType === "word") {
+    const allWords = [...new Set([card.front, ...(card.accepted || [])].flatMap(splitMultiAnswers))];
+    const readingInfo = hasReading(card) ? `<br>발음: <b>${esc(card.reading)}</b>` : "";
+    return `정답 단어: <b>${allWords.map(esc).join(" / ")}</b>${readingInfo}`;
+  }
+  if (quizAskType === "reading") {
+    return `정답 발음: <b>${esc(card.reading || "(미입력)")}</b><br>뜻: ${esc(formatAllAnswersText(card))}`;
+  }
+  const allMeanings = getUniqueAnswers(card);
+  const readingInfo = hasReading(card) ? `<br>발음: <b>${esc(card.reading)}</b>` : "";
+  return `정답 뜻: <b>${allMeanings.map(esc).join(" / ")}</b>${readingInfo}`;
+}
+function updateQuizHeaderBadge(deck) {
+  const chosenNames = deck.parts.filter(p => quizSelectedPartIds.includes(p.id)).map(p => p.name);
+  const condLabel = quizLowAccOnly ? " · 정답률 50% 미만" : "";
+  const countLabel = (quizUseCustomCount && typeof quizQuestionCount === "number") ? ` · ${quizQuestionCount}문제 랜덤` : " · 전체 랜덤";
+  const roundLabel = quizRound > 1 ? ` · 복습 ${quizRound - 1}차` : "";
+  const typeLabel = quizAskType === "word" ? "단어 시험" : (quizAskType === "reading" ? "발음 시험" : "뜻 시험");
+  $("quizModeLabel").textContent = quizRound > 1
+    ? `WRONG REVIEW ROUND ${quizRound}`
+    : (quizAskType === "word" ? "WORD QUIZ" : (quizAskType === "reading" ? "READING QUIZ" : "MEANING QUIZ"));
+  $("quizDeckName").textContent = `${deck.name} · ${typeLabel} · ${chosenNames.join(" + ")}${countLabel}${condLabel}${roundLabel}`;
+}
+function runQuizWithCards(deck, cards, partIds, lowAccOnly = false, askType = "meaning", questionCount = null) {
+  if (drawPads.quiz) drawPads.quiz.resetCompletely();
+  const limit = (quizUseCustomCount && typeof questionCount === "number" && questionCount > 0) ? Math.min(cards.length, questionCount) : null;
+  quizCards = pickRandomSubset(cards, limit);
+  quizIndex = 0;
+  quizAnswered = false;
+  quizCorrectCount = 0;
+  quizTotalSolvedCount = 0;
+  quizTotalCorrectCount = 0;
+  quizRound = 1;
+  wrongSessionCards = [];
+  quizSelectedPartIds = partIds || deck.parts.map(p => p.id);
+  quizLowAccOnly = !!lowAccOnly;
+  quizQuestionCount = limit;
+  const effectiveAskType = (askType === "reading" && !allCardsHaveReading(quizCards))
+    ? "meaning"
+    : (askType === "word" ? "word" : (askType === "reading" ? "reading" : "meaning"));
+  quizAskType = effectiveAskType;
+  updateQuizHeaderBadge(deck);
+  $("quizActiveBox").style.display = "block";
+  $("quizDoneBox").style.display = "none";
+  showView("quiz");
+  renderQuiz();
+}
+function startQuiz(id = activeDeckId) {
+  activeDeckId = id;
+  const d = getDeck();
+  if (!d || !d.cards.length) { toast("먼저 카드를 추가해 주세요."); return; }
+  openPartSelector(d, "quiz");
+}
+function showQuizCompleted() {
+  if (drawPads.quiz) drawPads.quiz.resetCompletely();
+  $("quizActiveBox").style.display = "none";
+  $("quizDoneBox").style.display = "block";
+  $("quizProgress").style.width = "100%";
+  $("quizCounter").textContent = `${quizCards.length}/${quizCards.length}`;
+  $("quizDoneTitle").textContent = "퀴즈 완료!";
+  $("quizDoneSummary").textContent = `총 ${quizTotalSolvedCount}번 풀이 중 ${quizTotalCorrectCount}번 정답 (틀린 문제 없음)`;
+}
+function advanceQuizRoundOrFinish() {
+  if (wrongSessionCards.length > 0) {
+    const nextQueue = shuffleArray(wrongSessionCards);
+    wrongSessionCards = [];
+    quizRound += 1;
+    quizCards = nextQueue;
+    quizIndex = 0;
+    quizCorrectCount = 0;
+    const deck = getDeck();
+    if (deck) updateQuizHeaderBadge(deck);
+    toast(`틀린 ${quizCards.length}문제를 섞어서 다시 출제해요!`);
+    renderQuiz();
+    return;
+  }
+  showQuizCompleted();
+}
+function queueWrongQuizCard(card) {
+  if (!card) return;
+  if (!wrongSessionCards.some(x => x.id === card.id)) {
+    wrongSessionCards.push(card);
+  }
+}
+function renderQuiz() {
+  const c = quizCards[quizIndex];
+  const deck = getDeck();
+  const acc = getCardAccuracy(c);
+  const accAboveEl = $("quizAccAbove");
+  if (acc === null) {
+    accAboveEl.style.display = "none";
+    accAboveEl.textContent = "";
+  } else {
+    accAboveEl.style.display = "inline-block";
+    accAboveEl.textContent = `정답률 ${acc}%`;
+  }
+  const isWordQuiz = quizAskType === "word";
+  const isReadingQuiz = quizAskType === "reading";
+  const padLang = isWordQuiz ? (deck?.lang || "en") : (isReadingQuiz ? (deck?.lang || "ja") : "ko");
+  const preferScript = isReadingQuiz ? "kana" : null;
+  $("quizPrompt").textContent = isWordQuiz ? formatAllAnswersText(c) : c.front;
+  $("quizPromptSub").textContent = "";
+  $("quizPromptSub").style.display = "none";
+  $("answerInput").value = "";
+  $("answerInput").disabled = false;
+  $("answerInput").placeholder = isWordQuiz
+    ? "단어를 입력하거나 아래에 그리면 자동 인식돼요"
+    : (isReadingQuiz ? "발음을 입력하거나 아래에 그리면 자동 인식돼요" : "뜻을 입력하거나 아래에 그리면 자동 인식돼요");
+  $("quizDrawBox").style.display = "block";
+  const pad = setupDrawPad("quiz", {
+    canvasId: "quizDrawCanvas",
+    targetId: "answerInput",
+    candidatesId: "quizDrawCandidates",
+    undoId: "quizDrawUndo",
+    clearId: "quizDrawClear",
+    lang: padLang,
+    preferScript,
+    multiInsert: true
+  });
+  if (pad) pad.resetCompletely();
+  $("quizFeedback").className = "feedback";
+  $("quizFeedback").innerHTML = "";
+  $("checkAnswer").style.display = "inline-flex";
+  $("quizNext").style.display = "none";
+  $("skipQuiz").style.display = "inline-flex";
+  $("quizProgress").style.width = ((quizIndex) / quizCards.length * 100) + "%";
+  $("quizCounter").textContent = quizRound > 1
+    ? `오답 복습 · ${quizIndex + 1}/${quizCards.length}`
+    : `${quizIndex + 1}/${quizCards.length}`;
+  quizAnswered = false;
+}
+function recordCardQuizResult(cardId, isCorrect) {
+  const deck = getDeck();
+  const original = deck?.cards?.find(x => x.id === cardId);
+  if (!original) return;
+  original.attempts = Number(original.attempts || 0) + 1;
+  if (isCorrect) {
+    original.correctCount = Number(original.correctCount || 0) + 1;
+    original.known = true;
+  }
+}
+function judgeAnswer() {
+  if (quizAnswered) return;
+  const rawUserAnswer = $("answerInput").value;
+  const userPieces = splitMultiAnswers(rawUserAnswer);
+  if (!userPieces.length) { toast("정답을 입력해 주세요."); return; }
+  if (drawPads.quiz) drawPads.quiz.resetCompletely();
+  const c = quizCards[quizIndex];
+  const validSet = new Set(getQuizExpectedList(c));
+  const userNorms = userPieces.map(normalize).filter(Boolean);
+  const correct = userNorms.some(ans => validSet.has(ans));
+  quizAnswered = true;
+  $("answerInput").disabled = true;
+  quizTotalSolvedCount += 1;
+  recordCardQuizResult(c.id, correct);
+  const fb = $("quizFeedback");
+  if (correct) {
+    quizCorrectCount++;
+    quizTotalCorrectCount++;
+    fb.className = "feedback good";
+    fb.innerHTML = "<strong>정답이에요!</strong> 잘 기억했어요.";
+  } else {
+    queueWrongQuizCard(c);
+    fb.className = "feedback bad";
+    fb.innerHTML = `<strong>아쉽지만 정답과 달라요. (오답 큐에 추가됨)</strong>${getQuizDisplayAnswer(c)}`;
+  }
+  $("checkAnswer").style.display = "none";
+  $("skipQuiz").style.display = "none";
+  $("quizNext").style.display = "inline-flex";
+  save();
+  renderHome();
+}
+$("checkAnswer").onclick = judgeAnswer;
+$("answerInput").addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.isComposing && !e.nativeEvent?.isComposing) {
+    e.preventDefault();
+    judgeAnswer();
+  }
+});
+$("quizNext").onclick = () => {
+  if (drawPads.quiz) drawPads.quiz.resetCompletely();
+  if (quizIndex < quizCards.length - 1) { quizIndex++; renderQuiz(); }
+  else advanceQuizRoundOrFinish();
+};
+$("skipQuiz").onclick = () => {
+  if (drawPads.quiz) drawPads.quiz.resetCompletely();
+  const c = quizCards[quizIndex];
+  const fb = $("quizFeedback");
+  quizAnswered = true;
+  $("answerInput").disabled = true;
+  quizTotalSolvedCount += 1;
+  queueWrongQuizCard(c);
+  recordCardQuizResult(c.id, false);
+  fb.className = "feedback bad";
+  fb.innerHTML = `<strong>이번 문제의 정답 (오답 큐에 추가됨)</strong>${getQuizDisplayAnswer(c)}`;
+  $("checkAnswer").style.display = "none";
+  $("skipQuiz").style.display = "none";
+  $("quizNext").style.display = "inline-flex";
+  save();
+  renderHome();
+};
+$("quizRetryBtn").onclick = () => {
+  const d = getDeck();
+  if (!d) return;
+  let pool = d.cards.filter(c => quizSelectedPartIds.includes(c.partId));
+  if (quizLowAccOnly) pool = pool.filter(isLowAccuracyCard);
+  runQuizWithCards(d, pool.length ? pool : d.cards, quizSelectedPartIds, quizLowAccOnly, quizAskType, quizQuestionCount);
+};
+$("quizDoneDeckBtn").onclick = () => { openManage(activeDeckId); };
+
+$("deckGrid").addEventListener("click", async e => {
+  const actionBtn = e.target.closest("[data-action]");
+  if (actionBtn) {
+    e.stopPropagation();
+    const { action, id } = actionBtn.dataset, d = getDeck(id);
+    if (!d) return;
+    if (action === "movedeckup" || action === "movedeckdown") {
+      const idx = decks.findIndex(x => x.id === id);
+      const swapIdx = action === "movedeckup" ? idx - 1 : idx + 1;
+      if (idx >= 0 && swapIdx >= 0 && swapIdx < decks.length) {
+        [decks[idx], decks[swapIdx]] = [decks[swapIdx], decks[idx]];
+        await save();
+        renderHome();
+      }
+      return;
+    }
+    if (action === "editdeck") deckForm(d);
+    if (action === "deletedeck") {
+      if (confirm(`'${d.name}' 덱과 안의 카드 ${d.cards.length}개를 삭제할까요?`)) {
+        decks = decks.filter(x => x.id !== id);
+        if (activeDeckId === id) { activeDeckId = null; selectedPartId = null; }
+        await save();
+        renderHome();
+        toast("덱을 삭제했어요.");
+      }
+    }
+    return;
+  }
+  const card = e.target.closest("[data-open-deck]");
+  if (!card) return;
+  partEditMode = false;
+  slotEditMode = false;
+  openManage(card.dataset.openDeck);
+});
+
+$("manageCards").addEventListener("click", async e => {
+  const d = getDeck();
+  if (!d) return;
+  const delBtn = e.target.closest('[data-action="deletecard"]');
+  if (delBtn) {
+    const c = d.cards.find(x => x.id === delBtn.dataset.id);
+    if (!c) return;
+    d.cards = d.cards.filter(x => x.id !== c.id);
+    await save();
+    renderPartsSection(d);
+    renderManageCardsList(d);
+    renderHome();
+    return;
+  }
+  if (slotEditMode) {
+    const wordsTap = e.target.closest("[data-slot-tap-edit]");
+    if (wordsTap) {
+      const c = d.cards.find(x => x.id === wordsTap.dataset.slotTapEdit);
+      if (c) cardForm(c);
+    }
+  }
+});
+
+$("newDeckBtn").onclick = () => deckForm();
+$("addCardBtn").onclick = () => cardForm();
+$("addPartBtn").onclick = () => addPartModal();
+$("innerLearnBtn").onclick = () => startLearn(activeDeckId);
+$("innerQuizBtn").onclick = () => startQuiz(activeDeckId);
+$("studyBack").onclick = $("quizBack").onclick = () => { openManage(activeDeckId); };
+$("manageBack").onclick = () => { partEditMode = false; slotEditMode = false; showView("home"); renderHome(); };
+
+$("themeToggleBtn").onclick = () => {
+  const nextIdx = (THEME_ORDER.indexOf(currentTheme) + 1) % THEME_ORDER.length;
+  const next = THEME_ORDER[nextIdx];
+  applyTheme(next, true);
+  toast(`${THEME_LABELS[next]}로 전환했어요.`);
+};
+
+function backup() {
+  const payload = {
+    app: "moa-study",
+    version: 3,
+    theme: currentTheme,
+    exportedAt: new Date().toISOString(),
+    decks
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "moa-study-backup.json";
+  a.click();
+  URL.revokeObjectURL(url);
+  toast("백업 파일을 만들었어요.");
+}
+function backupModal() {
+  openModal("백업 / 복원", `
+    <div class="panel" style="box-shadow:none;background:var(--soft);padding:16px">
+      <b>현재 데이터 백업</b>
+      <p class="sub" style="margin:7px 0 12px">덱과 파트, 카드, 학습·정답률 및 테마 기록을 JSON 파일로 저장해요.</p>
+      <button type="button" class="btn soft" id="exportData">JSON 백업 다운로드</button>
+    </div>
+    <div style="height:14px"></div>
+    <div class="field"><label for="importFile">백업 파일 복원</label><input id="importFile" type="file" accept="application/json,.json"></div>
+    <div class="note">복원하면 현재 덱을 백업 파일의 내용으로 교체합니다. 기존 데이터가 필요하다면 먼저 백업해 주세요.</div>`,
+    `<button type="button" class="btn white" id="closeBackup">닫기</button><button type="button" class="btn primary" id="restoreData">백업 복원하기</button>`);
+  $("exportData").onclick = backup;
+  $("closeBackup").onclick = closeModal;
+  $("restoreData").onclick = async () => {
+    const file = $("importFile").files[0];
+    if (!file) { toast("복원할 JSON 파일을 선택해 주세요."); return; }
+    try {
+      const data = JSON.parse(await file.text());
+      const imported = Array.isArray(data) ? data : data.decks;
+      if (!Array.isArray(imported)) throw new Error("invalid");
+      const valid = imported.every(d => d && typeof d.name === "string" && Array.isArray(d.cards));
+      if (!valid) throw new Error("invalid");
+      if (!confirm("현재 덱을 백업 파일의 데이터로 교체할까요?")) return;
+      if (!Array.isArray(data) && data.theme) {
+        applyTheme(THEME_ORDER.includes(data.theme) ? data.theme : "default", true);
+      }
+      decks = imported.map(d => ensureDeckParts({
+        ...d,
+        id: d.id || uid(),
+        lang: d.lang && LANG_LABELS[d.lang] ? d.lang : "en",
+        coverImage: isSafeImageSrc(d.coverImage) ? d.coverImage : "",
+        parts: Array.isArray(d.parts) && d.parts.length ? d.parts : [{ id: uid(), name: "1파트" }],
+        cards: d.cards.map(c => ({
+          ...c,
+          id: c.id || uid(),
+          front: String(c.front || ""),
+          reading: String(c.reading || ""),
+          slotOrder: normalizeSlotOrder(c.slotOrder),
+          answer: String(c.answer || ""),
+          accepted: Array.isArray(c.accepted) ? c.accepted : [],
+          known: !!c.known,
+          attempts: Number(c.attempts || 0),
+          correctCount: Number(c.correctCount || 0)
+        }))
+      }));
+      await save();
+      closeModal();
+      renderHome();
+      toast("백업 데이터를 복원했어요.");
+    } catch (_) {
+      toast("올바른 모아 백업 JSON 파일이 아니에요.");
+    }
+  };
+}
+$("backupBtn").onclick = backupModal;
+
+async function init() {
+  bindEraseButtons(document);
+  try {
+    db = await openDB();
+  } catch (err) {
+    console.warn("IndexedDB unavailable, using fallback storage:", err);
+  }
+  await load();
+}
+init();
+})();
+</script>
+</body>
+</html>
